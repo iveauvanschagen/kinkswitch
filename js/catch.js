@@ -124,10 +124,14 @@ export async function catchSong(artist, title, btn) {
 }
 
 // Eerste tab onder Playlist: de Top 2000 planning, of de laatste nummers op de zender
-export async function loadMiss() {
+// stil: de lijst die er staat laten staan tot de nieuwe er is
+export async function loadMiss(stil) {
   const key = channelKey();
-  $('missList').innerHTML = '<p>Laden...</p>';
-  $('missInfo').textContent = '';
+  if (!stil) {
+    boxes().forEach(b => (b.innerHTML = '<p>Laden...</p>'));
+    $('sideName').textContent = missName();
+    $('missInfo').textContent = '';
+  }
   let items = [];
   try {
     if (channel().npo) {
@@ -159,11 +163,35 @@ export async function loadMiss() {
   renderMiss();
 }
 
-// Nieuw nummer op Radio 2 terwijl de lijst openstaat: meteen bijwerken
+// Groot scherm (laptop, tv): de lijst staat dan altijd naast de tegels. Zelfde grens als in home.css.
+const big = matchMedia('(min-width: 1400px) and (min-height: 740px)');
+
+function boxes() {
+  return big.matches ? [$('missList'), $('sideList')] : [$('missList')];
+}
+
+// Nieuw nummer terwijl de lijst in beeld is: meteen bijwerken
 export function refreshMiss() {
-  if (!$('plModal').classList.contains('show') || $('paneMiss').hidden) return;
+  const open = $('plModal').classList.contains('show') && !$('paneMiss').hidden;
+  if (!open && !big.matches) return;
+  if (!channel().npo) return loadMiss(true);
   S.missItems = npoHistory().slice(0, 10);
   renderMiss();
+}
+
+// Hartjes bijwerken na een wijziging in Must hear
+export function refreshHearts() {
+  if (big.matches) renderMiss();
+}
+
+// De lijst op een groot scherm vullen: bij het starten, na een andere zender en als het venster groot wordt
+export function fillSide() {
+  if (big.matches) loadMiss();
+}
+
+export function bindSide() {
+  big.addEventListener('change', fillSide);
+  fillSide();
 }
 
 function button(it) {
@@ -180,7 +208,6 @@ function button(it) {
 function renderPlan(box) {
   const hist = npoHistory(),
     cur = expected(Date.now()) || lastPlace(hist);
-  $('tabMiss').textContent = missName();
   if (!cur || !S.topList) {
     $('missInfo').textContent = '';
     box.innerHTML = '<p>Nog geen nummer uit de Top 2000 herkend. Probeer het zo nog eens.</p>';
@@ -191,11 +218,14 @@ function renderPlan(box) {
     (live ? 'Nu' : 'Laatst herkend om ' + hhmm(cur.start)) + ': #' + cur.pos + ' ' + cur.artist + ' - ' + cur.title;
   box.innerHTML = '';
   const block = (name, items, about, cls) => {
+    const part = document.createElement('div');
+    part.className = 'planblock';
     const h = document.createElement('h3');
     h.textContent = name;
     const rows = document.createElement('div');
     rows.className = 'planrows';
-    box.append(h, rows);
+    part.append(h, rows);
+    box.append(part);
     items.forEach(it => {
       const row = document.createElement('div');
       row.className = 'miss plan ' + cls;
@@ -216,8 +246,12 @@ function renderPlan(box) {
 }
 
 export function renderMiss() {
-  const box = $('missList');
-  if (!box) return;
+  $('tabMiss').textContent = missName();
+  $('sideName').textContent = missName();
+  boxes().forEach(renderList);
+}
+
+function renderList(box) {
   if (top2000()) return renderPlan(box);
   $('missInfo').textContent =
     'De laatste nummers op ' + zender() + '. Tik op het icoon om er een toe te voegen aan KINK Catch.';

@@ -1,5 +1,6 @@
 // Must hear (favorieten) en Must skip (banlijst).
 import { S } from './state.js';
+import { refreshHearts } from './catch.js';
 import { BAN_SUGGESTIONS, SUGGESTIONS } from './config.js';
 import { ls } from './store.js';
 import { msg } from './ui/status.js';
@@ -39,6 +40,7 @@ export function toggleFav(artist) {
   S.lastFavKey = '';
   showKink();
   renderFavBtns();
+  refreshHearts();
 }
 
 export function banList() {

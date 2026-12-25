@@ -1,5 +1,6 @@
 // Het instellingenscherm met de tabbladen Algemeen, Artiesten en Spotify.
 import { S } from '../state.js';
+import { fillSide, refreshHearts } from '../catch.js';
 import { banList, favList, saveBans, saveFavs } from '../artists.js';
 import { IS_PHONE, REDIRECT } from '../config.js';
 import { $ } from '../dom.js';
@@ -189,6 +190,7 @@ export function afterListChange() {
   S.lastFavKey = '';
   showKink();
   renderFavBtns();
+  refreshHearts();
 }
 
 export function addTo(kind) {
@@ -328,6 +330,7 @@ export function bindSettings() {
     updateMediaInfo();
     if (S.spIssue) renderSpIssue();
     $('delay').value = delayMs() / 1000;
+    fillSide();
     saved('zender ' + channel().name);
   };
 

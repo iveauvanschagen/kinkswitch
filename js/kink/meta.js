@@ -139,6 +139,7 @@ export async function pollMeta() {
       if (sig !== S.lastKinkData) {
         S.lastKinkData = sig;
         LOG('kink', 'info', 'Nummer: ' + (last.artist ? last.artist + ' - ' : '') + last.title);
+        refreshMiss();
       }
     }
     S.kinkNow = { ...last, isBreak: !!breakStart, breakStart, at: Date.now() };
