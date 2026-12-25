@@ -390,15 +390,19 @@ export async function verifySpotify() {
   return false;
 }
 
-export async function goSpotify() {
+// blijfWeg: andere playlist gekozen terwijl de app wegens reclame of een skip op Spotify staat.
+// Dan blijft de automatische terugkeer naar de radio gewoon aan staan.
+export async function goSpotify(blijfWeg) {
   if (S.goBusy) {
     LOG('switch', 'info', 'Spotify-tegel nog een keer ingedrukt, wordt genegeerd');
     return;
   }
-  LOG('switch', 'info', 'Spotify-tegel ingedrukt');
+  const away = !!(blijfWeg && S.autoAway);
+  LOG('switch', 'info', away ? 'Andere playlist, straks weer terug naar de radio' : 'Spotify-tegel ingedrukt');
   if (!hasLogin()) return settings('Sp');
   S.goBusy = true;
-  setAway(0); // handmatig gekozen: niet automatisch terug
+  if (away) S.busy = true;
+  else setAway(0); // handmatig gekozen: niet automatisch terug
   try {
     msg('Spotify start...');
     await playList();
@@ -410,6 +414,7 @@ export async function goSpotify() {
     }
   } finally {
     S.goBusy = false;
+    if (away) S.busy = false;
   }
 }
 

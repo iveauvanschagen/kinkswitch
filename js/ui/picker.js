@@ -19,7 +19,7 @@ export function setPlaylist(uri, name, total) {
   renderSpotIdle();
   $('plModal').classList.remove('show');
   msg('Playlist gekozen: ' + (name || 'je playlist'));
-  if (S.mode === 'spotify') goSpotify();
+  if (S.mode === 'spotify') goSpotify(true);
 }
 
 export async function nameOf(uri) {
