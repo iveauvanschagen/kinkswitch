@@ -55,7 +55,7 @@ Tip: the app can only control a Spotify player that is running. If a switch fail
 - **Release year.** The KINK tile shows the year a song first came out (via MusicBrainz, so 1991 for Pearl Jam - Black, not the year of a remaster). Gemist op KINK shows it next to the song title. The app remembers the last 1000 songs. Turn it off in settings (Algemeen, Jaartal tonen).
 - **Stream guard.** Does the KINK stream drop or freeze (bad mobile signal)? The app reconnects by itself, unless you paused KINK or switched to Spotify.
 - **Smooth switch.** KINK fades out and back in when the app switches (1 second by default, set it or turn it off in settings).
-- **NPO Radio 2.** Pick NPO Radio 2 in settings (Zender) and the app turns red and white, plays Radio 2 and reads its live song info. Must hear, Must skip, KINK Catch and skipping a song all work the same.
+- **NPO Radio 2.** Pick NPO Radio 2 in settings (Zender) and the app turns red and white with a dark base (a bright red line around the tile means Radio 2 is playing), plays Radio 2 and reads its live song info. Must hear, Must skip, KINK Catch and skipping a song all work the same.
 - **Top 2000.** During the Top 2000 on Radio 2, the tile shows the chart position instead of the year and the banner shows the next song. Tap Playlist for "Top 2000 planning": the next 10 songs with an estimated time, then the previous 10.
 - **Channels.** Pick KINK, KINK DNA, KINK Distortion or NPO Radio 2 in settings (Zender). KINK Distortion shares no song info, so there the app does not switch automatically.
 - **Status line with attitude.** The line at the bottom rotates through short, cheeky messages ("1+1 gratis?? Nope, jij verdient muziek!").

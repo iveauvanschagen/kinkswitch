@@ -1,4 +1,4 @@
-/* Radio 2: rode kop, witte kaarten en zachte rozige knoppen. Alleen actief als NPO Radio 2 is gekozen. */
+/* Radio 2: rode kop, witte kaarten en een donkere onderkant. Alleen actief als NPO Radio 2 is gekozen. */
 .radio2 {
   color-scheme: light;
   --red: #cf2520;
@@ -25,7 +25,7 @@
   --place: #c62a24;
 }
 .radio2 body {
-  background: #fff;
+  background: #17191c;
 }
 .radio2 .app {
   isolation: isolate;
@@ -200,7 +200,7 @@
   --head: #a91915;
 }
 .radio2 .src.spot.active {
-  --head: #221a19;
+  --head: #3a3f44;
 }
 .radio2 .src.active .name {
   color: #fff;
@@ -232,10 +232,13 @@
   border-color: #fff;
   color: #201514;
 }
-/* Jouw muziek: donkerrode rand en een zachtroze kaart */
+/* Radio 2 speelt: duidelijke rode lijn om de hele kaart */
+.radio2 .src.kink.active.live {
+  box-shadow: 0 0 0 5px #ff3a31, 0 10px 30px #000a;
+}
+/* Jouw muziek: zachtroze kaart */
 .radio2 .src.kink.fav {
   background: linear-gradient(var(--head, var(--raise)) var(--bar), #fff1ef var(--bar));
-  box-shadow: 0 0 0 3px #a91915, 0 8px 24px #3a0b0940;
 }
 .radio2 .src.kink.fav .np em::after {
   color: var(--text);
@@ -274,19 +277,26 @@
   color: #fff;
 }
 
-/* Bediening en voet: dezelfde zachte knoppen als in de vensters */
+/* Bediening en voet: donker, zodat de kaarten eruit springen */
 .radio2 .ctl,
 .radio2 .gear {
-  background: var(--raise);
-  border-color: transparent;
+  background: #282b2e;
+  border-color: #43474b;
+  color: #fff;
 }
-.radio2 .ctl svg,
-.radio2 .gear svg {
-  color: #b3211d;
+.radio2 .status {
+  color: #c9ccd0;
 }
 .radio2 .status.err {
-  color: #b3211d;
+  color: #ffaaa3;
   font-weight: 700;
+}
+.radio2 button:focus-visible {
+  outline-color: #fff;
+}
+.radio2 .modal button:focus-visible,
+.radio2 #tour button:focus-visible {
+  outline-color: var(--red);
 }
 
 /* Vensters */
