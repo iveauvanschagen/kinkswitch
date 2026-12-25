@@ -8,6 +8,20 @@ KINK Switch fixes that. It listens to KINK for you, jumps to your own Spotify pl
 
 Open it: **https://iveauvanschagen.github.io/kinkswitch/**
 
+## New: ready for the Top 2000
+
+![The Top 2000 on a big screen: now playing on the left, the next 10 and previous 10 songs on the right](screenshot-top2000.png)
+
+One week a year, the Netherlands agrees on what's on the radio. So KINK Switch now speaks NPO Radio 2 too.
+
+- **Know what's coming.** The next 10 songs, with estimated times. Finally a responsible moment to get snacks.
+- **See what you missed.** The previous 10 songs, one tap away from your own Spotify playlist.
+- **Number first.** Every song shows its place in the list, so you can argue about it straight away.
+- **Skip the ads and the news.** Your own Spotify playlist fills the gap, and you're back when the countdown continues.
+- **Made for the big screen.** Put it on your TV and leave it there until New Year's Eve.
+
+Open the app, tap the gear and pick **NPO Radio 2** under Zender. Listening and the planning work right away, Spotify is optional.
+
 ## Why you want this
 
 - **No more ads or news.** The app hears the break coming and switches for you.
