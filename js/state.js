@@ -74,6 +74,8 @@ export const S = {
   goBusy: false,
   sillyBusy: false,
   spotNow: null,
+  // Waar Spotify in het nummer is, voor de songtekst: { title, ms, dur, playing, at }
+  spotPos: null,
   // Het nummer uit je gekozen playlist dat in Spotify klaarstaat (null = niets of iets anders)
   spQueued: null,
   // Na een nieuwe start: de playlist die Spotify moet melden voordat we een nummer tonen

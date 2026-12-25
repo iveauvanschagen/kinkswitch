@@ -282,6 +282,17 @@
   color: var(--text);
 }
 
+.radio2 .side .seg {
+  background: var(--raise);
+}
+.radio2 .side .seg .on {
+  background: #c62a24;
+  color: #fff;
+}
+.radio2 .side button:focus-visible {
+  outline-color: var(--red);
+}
+
 /* Bediening en voet: donker, zodat de kaarten eruit springen */
 .radio2 .ctl,
 .radio2 .gear {

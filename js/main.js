@@ -9,6 +9,7 @@ import { ls } from './store.js';
 import { tick } from './switcher.js';
 import { bindSide } from './catch.js';
 import { bindDiagnose } from './ui/diagnose.js';
+import { bindLyrics } from './ui/lyrics.js';
 import { bindPicker, incoming } from './ui/picker.js';
 import { bindSettings } from './ui/settings.js';
 import { bindTour, firstTour } from './ui/tour.js';
@@ -65,6 +66,7 @@ keepAwake();
 startSpeed();
 renderSpotIdle();
 bindSide();
+bindLyrics();
 setInterval(pollSpotify, 10000);
 startClock();
 firstTour();
@@ -96,6 +98,7 @@ if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
     'log',
     'artists',
     'catch',
+    'lyrics',
     'texts',
     'kink/channel',
     'kink/fade',
@@ -120,6 +123,7 @@ if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
     'ui/settings',
     'ui/picker',
     'ui/diagnose',
+    'ui/lyrics',
     'ui/tour',
   ];
   for (const f of files) Object.assign(window, await import('./' + f + '.js'));

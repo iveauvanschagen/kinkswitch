@@ -29,7 +29,7 @@ Open it on Radio 2 right away: **https://iveauvanschagen.github.io/kinkswitch/?z
 - **Catch the gems.** Hear something brilliant on KINK? One tap saves it to your own KINK Catch playlist on Spotify.
 - **Skip what you can't stand.** Put a band on your skip list and the app is gone before the chorus.
 - **Safe in the car.** Huge tiles and buttons you can hit without looking twice. Everything fiddly lives in settings.
-- **Free and private.** No accounts, no tracking, no backend. It runs in your browser and talks only to KINK and Spotify.
+- **Free and private.** No accounts, no tracking, no backend. It runs in your browser and talks only to the radio stations, Spotify and two free music databases: MusicBrainz for years and LRCLIB for lyrics (song title and artist, nothing else).
 
 ## How it works
 
@@ -72,6 +72,7 @@ Tip: the app can only control a Spotify player that is running. If a switch fail
 - **NPO Radio 2.** Pick NPO Radio 2 in settings (Zender) and the app turns red and white with a dark base (a bright red line around the tile means Radio 2 is playing), plays Radio 2 and reads its live song info. Must hear, Must skip, KINK Catch and skipping a song all work the same.
 - **Top 2000.** During the Top 2000 on Radio 2, the tile shows the chart position instead of the year and the banner shows the next song. Tap Playlist for "Top 2000 planning": the next 10 songs with an estimated time, then the previous 10. A heart marks your Must hear artists. When NPO is late with its song info, the app already shows the next song from the list (not around the hour and half hour, when there may be ads). The order is fixed, so when a Must skip artist is up next, the app leaves as soon as the song before it ends.
 - **Big screen.** On a laptop or TV (window of at least 1400 by 740 pixels) the list is always visible next to the tiles: Gemist op KINK, or the next 10 and previous 10 songs during the Top 2000. It updates by itself.
+- **Lyrics.** During the Top 2000 on a big screen, switch the list between Planning and Songtekst. The lyrics scroll along line by line and every new song brings its own, until you switch back. During ads you get the lyrics of the song on Spotify. The radio doesn't say where it is in a song, so the app starts with an estimate: tap the line you hear and it runs in sync from there. The app learns the delay from your last 5 taps. No lyrics for a song? You see the planning until the next one. Lyrics come from [LRCLIB](https://lrclib.net) and are not stored.
 - **Channels.** Pick KINK, KINK DNA, KINK Distortion or NPO Radio 2 in settings (Zender). KINK Distortion shares no song info, so there the app does not switch automatically.
 - **Status line with attitude.** The line at the bottom rotates through short, cheeky messages ("1+1 gratis?? Nope, jij verdient muziek!").
 - **Skip one song.** Not feeling the song on KINK? Tap Volgende (or next on your steering wheel). The app plays Spotify and goes back to KINK as soon as KINK plays something else. On Spotify, Volgende simply plays the next song.
@@ -108,9 +109,10 @@ js/main.js        start-up: wire up buttons and start the clock
 js/config.js      all fixed values (timings, URLs, puns) in one place
 js/state.js       everything that changes while the app runs
 js/switcher.js    every switch decision: ads, Must skip, Must hear, back to KINK
+js/lyrics.js      finds lyrics at LRCLIB and reads the timing
 js/kink/          channels, now playing (KINK and Radio 2), Top 2000, break detection and the stream
 js/spotify/       login, API calls, playback, keep awake and reachability
-js/ui/            tiles, banner, settings, playlist picker, diagnose and the tour
+js/ui/            tiles, banner, settings, playlist picker, lyrics, diagnose and the tour
 sw.js             offline cache; bump CACHE together with APP_VERSION in config.js
 ```
 

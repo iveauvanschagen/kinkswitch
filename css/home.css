@@ -1123,6 +1123,110 @@
     grid-auto-rows: auto;
     gap: 16px;
   }
+  /* Planning of songtekst (Top 2000): de knoppen staan rechts naast de titel */
+  .side {
+    position: relative;
+  }
+  #sideSeg {
+    position: absolute;
+    top: 10px;
+    right: 18px;
+    width: 300px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #sideSeg button {
+    min-height: 38px;
+  }
+  .side:has(#sideSeg:not([hidden])) h2 {
+    margin: 3px 0 13px;
+  }
+  .side [hidden],
+  #sideSeg[hidden] {
+    display: none !important;
+  }
+  #sideNote {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+  #lyrics {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .side:has(#lyrics:not([hidden])) h2 {
+    display: none;
+  }
+  .lyrhead {
+    flex: none;
+    margin-right: 316px;
+    padding: 2px 0 14px;
+    font-size: clamp(20px, 1.4vw, 28px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lyrhead b {
+    color: var(--kink);
+    margin-right: 0.6em;
+  }
+  #lyrList {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  /* Ruimte boven en onder, zodat ook de eerste en laatste regel in het midden kunnen staan */
+  #lyrList:not(.plain)::before,
+  #lyrList:not(.plain)::after {
+    content: '';
+    display: block;
+    height: 45%;
+  }
+  .lyr {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.28em 0.3em;
+    background: none;
+    text-align: left;
+    font-size: clamp(24px, 2.1vw, 46px);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text);
+    opacity: 0.32;
+    transition: opacity 0.25s;
+  }
+  .lyr.near {
+    opacity: 0.6;
+  }
+  .lyr.cur {
+    opacity: 1;
+    color: var(--kink);
+  }
+  #lyrList.plain {
+    padding: 4vh 0;
+  }
+  /* Met de regel uitleg erboven toch alle 10 nummers in beeld */
+  .side:has(#sideNote:not([hidden])) h2 {
+    margin-bottom: 6px;
+  }
+  .side:has(#sideNote:not([hidden])) .planrows {
+    grid-template-rows: repeat(10, minmax(34px, 96px));
+  }
+  .side .plain .lyr {
+    opacity: 0.9;
+    color: var(--text);
+    font-size: clamp(20px, 1.5vw, 32px);
+    font-weight: 650;
+  }
+  #lyrHint {
+    flex: none;
+    margin: 8px 0 0;
+    font-size: 15px;
+  }
   .side .planblock {
     display: flex;
     flex-direction: column;

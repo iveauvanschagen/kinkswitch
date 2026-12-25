@@ -340,10 +340,23 @@ function describeContext(p) {
   return uri;
 }
 
+// Onthoud waar Spotify in het nummer is. t0: moment van vragen; het antwoord geldt ongeveer halverwege.
+function notePos(p, t0) {
+  const now = performance.now();
+  S.spotPos = {
+    title: p.item.name,
+    ms: p.progress_ms || 0,
+    dur: p.item.duration_ms || 0,
+    playing: !!p.is_playing,
+    at: (t0 + now) / 2,
+  };
+}
+
 export async function verifySpotify() {
   for (let i = 0; i < 4; i++) {
     await sleep(i === 0 ? 500 : 1200);
     let p = null;
+    const t0 = performance.now();
     try {
       p = await api('/me/player');
     } catch (e) {}
@@ -375,6 +388,7 @@ export async function verifySpotify() {
         return true;
       }
       S.spExpect = null;
+      notePos(p, t0);
       S.spotNow = { title: p.item.name, artist, main: (p.item.artists || [])[0]?.name || '' };
       S.lastSpotKey = p.item.id || p.item.name;
       $('spotLabel').textContent = 'NU OP SPOTIFY';
@@ -424,6 +438,7 @@ export async function toggle() {
     if (d?.is_playing) {
       await api('/me/player/pause', 'PUT');
       setPP(false);
+      setTimeout(pollSpotify, 500);
       msg(say('pause'));
     } else {
       await api('/me/player/play', 'PUT');
@@ -450,6 +465,7 @@ export async function pollSpotify() {
   if (S.spIssue && S.mode !== 'spotify') return renderSpIssue();
   if (S.mode !== 'spotify' || document.visibilityState !== 'visible' || !hasLogin()) return renderSpotIdle();
   try {
+    const t0 = performance.now();
     const p = await api('/me/player');
     const it = p?.item;
     if (!it) {
@@ -469,6 +485,7 @@ export async function pollSpotify() {
     noteQueued(p);
     if (S.spExpect && p.context?.uri !== S.spExpect) return; // je playlist is nog niet geladen
     S.spExpect = null;
+    notePos(p, t0);
     $('spotLabel').textContent = p.is_playing ? 'NU OP SPOTIFY' : 'GEPAUZEERD';
     $('spotArtist').textContent = (it.artists || []).map(a => a.name).join(', ');
     $('spotSong').textContent = it.name;

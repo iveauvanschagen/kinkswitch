@@ -1,7 +1,7 @@
 // Service worker: bewaart de app zelf voor als je even geen netwerk hebt.
 // De radiostream en Spotify gaan altijd live over het netwerk.
 // Bij elke release gaat de versie omhoog, zodat alle bestanden tegelijk worden ververst.
-const CACHE = 'kink-switch-1.10.0';
+const CACHE = 'kink-switch-1.11.0';
 const FILES = [
   './',
   'index.html',
@@ -21,6 +21,7 @@ const FILES = [
   'js/dom.js',
   'js/icons.js',
   'js/log.js',
+  'js/lyrics.js',
   'js/main.js',
   'js/silly.js',
   'js/state.js',
@@ -45,6 +46,7 @@ const FILES = [
   'js/spotify/reach.js',
   'js/ui/banner.js',
   'js/ui/diagnose.js',
+  'js/ui/lyrics.js',
   'js/ui/picker.js',
   'js/ui/settings.js',
   'js/ui/status.js',

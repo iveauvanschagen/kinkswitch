@@ -164,7 +164,7 @@ export async function loadMiss(stil) {
 }
 
 // Groot scherm (laptop, tv): de lijst staat dan altijd naast de tegels. Zelfde grens als in home.css.
-const big = matchMedia('(min-width: 1400px) and (min-height: 740px)');
+export const big = matchMedia('(min-width: 1400px) and (min-height: 740px)');
 
 function boxes() {
   return big.matches ? [$('missList'), $('sideList')] : [$('missList')];
