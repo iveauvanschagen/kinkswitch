@@ -1,7 +1,7 @@
 // Vaste waarden en instellingen van de app op één plek.
 
 // Versie: staat in de diagnose en het log. Bij elke release omhoog, samen met CACHE in sw.js.
-export const APP_VERSION = 'v1.8.1';
+export const APP_VERSION = 'v1.8.2';
 
 // Draait de app op een telefoon (aanraakscherm) of op een computer?
 export const IS_PHONE = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
@@ -41,9 +41,6 @@ export const BREAK_MIN_MS = 45000;
 
 // KINK zendt reclame en nieuws alleen uit rond het hele en halve uur: zoveel minuten ervoor tot erna
 export const AD_WINDOW_MIN = 6;
-
-// Vangnet: nooit langer dan 10 minuten weg van KINK
-export const MAX_AWAY = 10 * 60000;
 
 /* ---------- Artiesten ---------- */
 

@@ -1051,3 +1051,11 @@
     min-height: 48px;
   }
 }
+.miss.plan .heart {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  color: var(--hot);
+}

@@ -10,18 +10,20 @@ const TRITON = 'https://playerservices.streamtheworld.com/api/livestream-redirec
 // short: de naam in teksten. wait: standaard wachttijd voor het wisselen, in seconden.
 // back: zoveel seconden na het begin van een nummer terug naar de zender. De radio die je hoort loopt
 // achter op de gegevens; bij Radio 2 gemeten op 25 tot 40 seconden.
+// maxAway: vangnet, nooit langer dan zoveel minuten weg. Blokken op Radio 2 duren rond het hele uur ruim 10 minuten.
 export const CHANNELS = {
-  kink: { name: 'KINK', short: 'KINK', mount: 'KINK', info: true, wait: 20, back: 0 },
-  dna: { name: 'KINK DNA', short: 'KINK', mount: 'KINK_DNA', info: true, wait: 20, back: 0 },
-  distortion: { name: 'KINK Distortion', short: 'KINK', mount: 'KINK_DISTORTION', info: false, wait: 20, back: 0 },
+  kink: { name: 'KINK', short: 'KINK', mount: 'KINK', info: true, wait: 20, back: 0, maxAway: 10 },
+  dna: { name: 'KINK DNA', short: 'KINK', mount: 'KINK_DNA', info: true, wait: 20, back: 0, maxAway: 10 },
+  distortion: { name: 'KINK Distortion', short: 'KINK', mount: 'KINK_DISTORTION', info: false, wait: 20, back: 0, maxAway: 10 },
   radio2: {
     name: 'NPO Radio 2',
     short: 'Radio 2',
     stream: 'https://icecast.omroep.nl/radio2-bb-mp3',
     info: true,
     npo: true,
-    wait: 30,
+    wait: 25,
     back: 20,
+    maxAway: 15,
   },
 };
 

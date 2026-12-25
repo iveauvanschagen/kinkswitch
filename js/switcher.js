@@ -2,11 +2,13 @@
 // tick() draait elke seconde en beslist wat er moet gebeuren.
 import { S } from './state.js';
 import { isBanned, isFav } from './artists.js';
-import { MAX_AWAY, SKIP_EARS, SKIP_PUNS } from './config.js';
+import { SKIP_EARS, SKIP_PUNS } from './config.js';
 import { $, radio } from './dom.js';
-import { channel, waitKey, zender } from './kink/channel.js';
+import { channel, top2000, waitKey, zender } from './kink/channel.js';
 import { metaDue, metaFresh } from './kink/meta.js';
+import { NPO_LAG_MS, ended, expected } from './kink/npo.js';
 import { startKink } from './kink/radio.js';
+import { songAt } from './kink/top2000.js';
 import { watchKink } from './kink/watch.js';
 import { LOG } from './log.js';
 import { aborted } from './spotify/api.js';
@@ -18,11 +20,11 @@ import { ls } from './store.js';
 import { renderAd } from './ui/banner.js';
 import { msg } from './ui/status.js';
 import { say } from './texts.js';
-import { setMode } from './ui/tiles.js';
+import { setMode, showKink } from './ui/tiles.js';
+import { refreshMiss } from './catch.js';
 import { buzz, hhmm, pickOther } from './util.js';
 
-// vangnet: nooit langer dan 10 minuten weg
-// Wachttijd voordat de app KINK verlaat. Standaard 20 s, bij Radio 2 30 s.
+// Wachttijd voordat de app KINK verlaat. Standaard 20 s, bij Radio 2 25 s.
 export function delayMs() {
   const v = ls(waitKey());
   return Math.max(0, Math.min(60, v === null || v === '' ? channel().wait : Number(v) || 0)) * 1000;
@@ -34,6 +36,7 @@ export function setAway(v) {
   if (!v) {
     setSkipInfo(null);
     setSkipKey('');
+    S.skipPos = 0;
   }
 }
 
@@ -118,6 +121,16 @@ export function tick() {
     getToken().catch(() => {});
   }
   $('clock').textContent = hhmm(now);
+  // Tijd om alvast het volgende nummer van de Top 2000 te tonen?
+  const guess = expected(now)?.pos || 0;
+  if (guess !== S.guessPos) {
+    S.guessPos = guess;
+    if (guess) {
+      LOG('kink', 'info', 'NPO is laat, volgende nummer alvast getoond: #' + guess);
+      showKink();
+      refreshMiss();
+    }
+  }
   if (!S.busy) {
     const fresh = metaFresh(now),
       d = delayMs();
@@ -128,13 +141,16 @@ export function tick() {
         !S.kinkNow.isBreak &&
         S.kinkNow.title &&
         now >= S.kinkNow.start + channel().back * 1000 &&
+        !ended(S.kinkNow, now) &&
+        !(S.skipPos && S.kinkNow.pos === S.skipPos) &&
         !isBanned(S.kinkNow.artist) &&
         S.kinkNow.artist + S.kinkNow.title !== S.skipKey
       )
         autoToKink(
           'Weer muziek op ' + zender() + ': ' + (S.kinkNow.artist ? S.kinkNow.artist + ' - ' : '') + S.kinkNow.title
         );
-      else if (now - S.autoAway > MAX_AWAY) autoToKink('na 10 minuten');
+      else if (now - S.autoAway > channel().maxAway * 60000)
+        autoToKink('na ' + channel().maxAway + ' minuten');
     } else if (
       S.auto &&
       S.mode === 'kink' &&
@@ -154,9 +170,13 @@ export function tick() {
       S.kinkNow.title &&
       isBanned(S.kinkNow.artist) &&
       S.banHandled !== S.kinkNow.artist + S.kinkNow.title &&
+      (!S.kinkNow.pos || S.banNext !== S.kinkNow.pos || S.banMissed === S.kinkNow.pos) &&
       now >= S.kinkNow.start + d
     ) {
       banToSpotify(S.kinkNow.artist + S.kinkNow.title, S.kinkNow.artist);
+    } else if (S.mode === 'kink' && !radio.paused && fresh) {
+      const next = bannedNext(now, d);
+      if (next) skipAhead(next);
     }
   }
   renderAd(now);
@@ -179,6 +199,8 @@ export async function skipSong() {
     await playList();
     setAway(Date.now());
     setSkipKey(key);
+    // NPO nog niet bij? Dan hoor je al het volgende nummer: dat is het nummer dat je overslaat
+    if (k.pos && k.dur && Date.now() > k.start + k.dur + NPO_LAG_MS) S.skipPos = k.pos - 1;
     setSkipInfo({ song: true });
     msg(say('skipped'));
   } catch (e) {
@@ -188,6 +210,23 @@ export async function skipSong() {
     }
   }
   S.busy = false;
+}
+
+// Top 2000: de volgorde ligt vast. Is het nummer afgelopen en komt er een Must skip-artiest,
+// dan hoeft de app niet te wachten tot NPO dat nummer doorgeeft.
+function bannedNext(now, d) {
+  const k = S.kinkNow;
+  if (!top2000() || k.isBreak || !k.pos || !k.dur || now < k.start + k.dur + d) return null;
+  const next = songAt(k.pos - 1);
+  return next && S.banNext !== next.pos && isBanned(next.artist) ? next : null;
+}
+
+async function skipAhead(next) {
+  S.banNext = next.pos;
+  LOG('switch', 'info', 'Must skip komt eraan: #' + next.pos + ' ' + next.artist + ' - ' + next.title);
+  await banToSpotify(next.artist + next.title, next.artist);
+  // Lukte het niet, dan mag de gewone Must skip het nog een keer proberen
+  if (S.mode !== 'spotify') S.banMissed = next.pos;
 }
 
 export async function banToSpotify(key, artist) {

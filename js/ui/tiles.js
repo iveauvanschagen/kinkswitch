@@ -6,6 +6,7 @@ import { $, radio } from '../dom.js';
 import { ICON_ADD, ICON_CHECK } from '../icons.js';
 import { missName, top2000, zender } from '../kink/channel.js';
 import { kinkTap } from '../kink/radio.js';
+import { expected } from '../kink/npo.js';
 import { wantKink } from '../kink/watch.js';
 import { knownYear, yearFor, yearOn } from '../kink/year.js';
 import { silly } from '../silly.js';
@@ -70,6 +71,15 @@ export function blinkSpotify() {
   setTimeout(() => t.classList.remove('blink'), 3200);
 }
 
+// Het nummer op de radio, of het laatst bekende als de zender even niets doorgeeft. null bij reclame.
+export function radioSong() {
+  const k = S.kinkNow;
+  if (!k) return S.kinkShown;
+  const next = expected(Date.now());
+  if (next) return next;
+  return k.isBreak ? null : k.title ? k : S.kinkShown;
+}
+
 export function updateMediaInfo() {
   const live = zender() + ' live';
   let title = live,
@@ -81,9 +91,10 @@ export function updateMediaInfo() {
     if (S.kinkNow.isBreak) {
       title = 'Reclame of nieuws';
       artist = zender();
-    } else if (S.kinkNow.title) {
-      title = (S.kinkNow.pos ? '#' + S.kinkNow.pos + ' ' : '') + S.kinkNow.title;
-      artist = S.kinkNow.artist || zender();
+    } else if (radioSong()) {
+      const k = radioSong();
+      title = (k.pos ? '#' + k.pos + ' ' : '') + k.title;
+      artist = k.artist || zender();
     }
   }
   document.title = title === live ? 'KINK Switch' : title + ' - ' + artist;
@@ -102,8 +113,21 @@ export function updateMediaInfo() {
 export function showKink() {
   if (!S.kinkNow) return;
   updateMediaInfo();
+  // Top 2000 en NPO is laat: alvast het volgende nummer. Must hear wacht op de echte gegevens.
+  const next = expected(Date.now());
+  if (next) {
+    $('kinkArtist').textContent = next.artist;
+    $('kinkSong').textContent = next.title;
+    $('kinkMode').classList.toggle('fav', isFav(next.artist));
+    renderFavBtns();
+    showYear(next.artist, next.title);
+    return;
+  }
+  // Even geen gegevens over een nummer: laten staan wat we weten
+  if (!S.kinkNow.isBreak && !S.kinkNow.title && S.kinkShown) return;
   if (S.kinkNow.isBreak || !S.kinkNow.title) {
-    $('kinkArtist').textContent = S.kinkNow.isBreak ? 'Reclame of nieuws' : 'Presentator of jingle';
+    S.kinkShown = null;
+    $('kinkArtist').textContent = S.kinkNow.isBreak ? 'Reclame of nieuws' : 'Live radio';
     $('kinkSong').textContent = '';
     renderFavBtns();
     $('kinkGenre').textContent = '';
@@ -112,6 +136,7 @@ export function showKink() {
     S.lastFavKey = '';
     return;
   }
+  S.kinkShown = S.kinkNow;
   $('kinkArtist').textContent = S.kinkNow.artist || S.kinkNow.title;
   $('kinkSong').textContent = S.kinkNow.artist ? S.kinkNow.title : '';
   renderFavBtns();
@@ -132,20 +157,18 @@ export function showKink() {
 export function renderFavBtns() {
   const kb = $('kinkFav'),
     sb = $('spotFav');
-  const ka =
-    S.kinkNow && !S.kinkNow.isBreak && S.kinkNow.title && S.kinkNow.artist
-      ? mainArtist(S.kinkNow.artist)
-      : '';
+  const song = radioSong(),
+    ka = song?.artist ? mainArtist(song.artist) : '';
   kb.hidden = !ka;
   if (ka) kb.classList.toggle('on', isFav(ka));
   const sa = S.mode === 'spotify' && S.spotNow ? S.spotNow.main : '';
   sb.hidden = !sa;
   if (sa) sb.classList.toggle('on', isFav(sa));
   const ab = $('kinkAdd'),
-    ok = S.kinkNow && !S.kinkNow.isBreak && S.kinkNow.title;
+    ok = song;
   ab.hidden = !ok;
   if (ok) {
-    const done = isCaught(S.kinkNow.artist, S.kinkNow.title);
+    const done = isCaught(song.artist, song.title);
     ab.classList.toggle('done', done);
     ab.innerHTML = done ? ICON_CHECK : ICON_ADD;
   }
@@ -191,7 +214,8 @@ export function renderSpotIdle() {
 export function bindHome() {
   $('kinkFav').onclick = e => {
     e.stopPropagation();
-    if (S.kinkNow?.artist) toggleFav(mainArtist(S.kinkNow.artist));
+    const k = radioSong();
+    if (k?.artist) toggleFav(mainArtist(k.artist));
   };
 
   $('spotFav').onclick = e => {
@@ -201,7 +225,8 @@ export function bindHome() {
 
   $('kinkAdd').onclick = e => {
     e.stopPropagation();
-    if (S.kinkNow?.title) catchSong(S.kinkNow.artist, S.kinkNow.title, $('kinkAdd'));
+    const k = radioSong();
+    if (k) catchSong(k.artist, k.title, $('kinkAdd'));
   };
 
   $('silly').onclick = silly;
@@ -257,7 +282,7 @@ export function pauseKink() {
 export function showYear(artist, title) {
   const tag = $('kinkYear');
   // Top 2000: de plek in de lijst in plaats van het jaartal
-  const pos = top2000() && title ? S.kinkNow?.pos : 0;
+  const pos = top2000() && title ? radioSong()?.pos : 0;
   tag.classList.toggle('pos', !!pos);
   if (pos || top2000()) {
     tag.textContent = pos ? '#' + pos : '';

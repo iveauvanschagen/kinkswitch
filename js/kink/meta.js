@@ -7,7 +7,7 @@ import { renderFavBtns, showKink } from '../ui/tiles.js';
 import { fmt, hhmm } from '../util.js';
 import { AD_WINDOW_MIN, BREAK_MIN_MS } from '../config.js';
 import { channel, channelKey, metaUrl, zender } from './channel.js';
-import { fetchNpo, npoNow } from './npo.js';
+import { ended, fetchNpo, npoNow } from './npo.js';
 import { refreshMiss } from '../catch.js';
 
 export function metaFresh(now) {
@@ -41,7 +41,6 @@ async function pollNpo(key) {
   const n = npoNow(items, Date.now(), inAdWindow),
     prev = S.kinkNow;
   if (n.isBreak && !prev?.isBreak) LOG('kink', 'info', 'Geen nummer sinds ' + hhmm(n.breakStart) + ': reclame of nieuws');
-  if (!n.isBreak && !n.title && prev?.title) LOG('kink', 'info', 'Geen nummer, buiten reclametijd: presentator');
   S.kinkNow = n;
   S.metaFails = 0;
   const sig = items[0].start + '|' + items[0].title;
@@ -163,6 +162,7 @@ export async function pollMeta() {
 export function nextMetaWait() {
   if (!S.kinkNow) return 15000;
   if (S.kinkNow.isBreak || S.autoAway) return channel().npo ? 5000 : 2500; // tijdens een blok snel kijken, zodat terug naar KINK direct gaat
+  if (ended(S.kinkNow, Date.now())) return 5000; // NPO is soms laat met het nieuwe nummer
   if (S.kinkNow.dur) {
     const left = S.kinkNow.start + S.kinkNow.dur - Date.now();
     if (left > -60000 && left <= 4000) return channel().npo ? 5000 : 3000;

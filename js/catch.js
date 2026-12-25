@@ -1,12 +1,13 @@
 // KINK Catch: nummers van KINK bewaren in een eigen Spotify-playlist, Gemist op de zender en de Top 2000 planning.
 import { S } from './state.js';
+import { isFav } from './artists.js';
 import { CATCH_NAME } from './config.js';
 import { channel, channelKey, metaUrl, missName, top2000, zender } from './kink/channel.js';
-import { fetchNpo, npoHistory } from './kink/npo.js';
+import { expected, fetchNpo, npoHistory } from './kink/npo.js';
 import { lastPlace, loadList, played, upcoming } from './kink/top2000.js';
 import { knownYear, yearFor, yearOn } from './kink/year.js';
 import { $ } from './dom.js';
-import { ICON_ADD, ICON_CHECK } from './icons.js';
+import { ICON_ADD, ICON_CHECK, ICON_HEART } from './icons.js';
 import { api } from './spotify/api.js';
 import { connect, hasLogin } from './spotify/auth.js';
 import { ls } from './store.js';
@@ -178,7 +179,7 @@ function button(it) {
 // Top 2000 planning: eerst de volgende 10 nummers, daaronder de vorige 10
 function renderPlan(box) {
   const hist = npoHistory(),
-    cur = lastPlace(hist);
+    cur = expected(Date.now()) || lastPlace(hist);
   $('tabMiss').textContent = missName();
   if (!cur || !S.topList) {
     $('missInfo').textContent = '';
@@ -201,6 +202,7 @@ function renderPlan(box) {
       row.innerHTML = '<span class="place"></span><span class="who"><b></b><small></small></span><time></time>';
       row.querySelector('.place').textContent = '#' + it.pos;
       row.querySelector('b').textContent = it.artist;
+      if (isFav(it.artist)) row.querySelector('b').insertAdjacentHTML('afterbegin', ICON_HEART);
       row.querySelector('small').textContent = it.title;
       row.querySelector('time').textContent = it.at ? (about ? '± ' : '') + hhmm(it.at) : '';
       row.appendChild(button(it));

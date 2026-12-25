@@ -33,6 +33,11 @@ export const S = {
   handledBreak: Number(ls('ks_handledBreak')) || 0,
   // Must skip: het nummer dat al is overgeslagen, en de grap in de banner
   banHandled: '',
+  // Top 2000: plek van de Must skip waarvoor de app al vooruit wisselde, en of dat mislukte
+  banNext: 0,
+  banMissed: 0,
+  // Volgende ingedrukt terwijl NPO het nieuwe nummer nog niet had doorgegeven: de plek van dat nummer
+  skipPos: 0,
   // Eenmalig overgeslagen nummer (Volgende op KINK): terug zodra KINK iets anders draait
   skipKey: ls('ks_skipKey') || '',
   skipInfo: null,
@@ -48,6 +53,10 @@ export const S = {
 
   // KINK-gegevens
   kinkNow: null,
+  // Laatst bekende nummer. Blijft op de tegel staan als de zender even niets doorgeeft.
+  kinkShown: null,
+  // Top 2000: plek van het nummer dat de app alvast toont omdat NPO laat is (0 = niets)
+  guessPos: 0,
   metaFails: 0,
   nextMetaAt: 0,
   metaBusy: false,

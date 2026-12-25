@@ -232,9 +232,9 @@
   border-color: #fff;
   color: #201514;
 }
-/* Radio 2 speelt: duidelijke rode lijn om de hele kaart */
+/* Radio 2 speelt: rode lijn om de hele kaart */
 .radio2 .src.kink.active.live {
-  box-shadow: 0 0 0 5px #ff3a31, 0 10px 30px #000a;
+  box-shadow: 0 0 0 3px #e5322b, 0 10px 30px #000a;
 }
 /* Jouw muziek: zachtroze kaart */
 .radio2 .src.kink.fav {

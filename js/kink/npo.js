@@ -2,7 +2,9 @@
 // en tijdens de Top 2000 ook de plek in de lijst.
 import { S } from '../state.js';
 import { ls } from '../store.js';
-import { findPos, inTop2000 } from './top2000.js';
+import { channel, top2000 } from './channel.js';
+import { inAdWindow } from './meta.js';
+import { findPos, inTop2000, songAt } from './top2000.js';
 
 const URL_NOW = 'https://www.nporadio2.nl/api/miniplayer/info?channel=npo-radio-2';
 
@@ -74,7 +76,7 @@ function remember(items) {
   if (next !== JSON.stringify(old)) ls('ks_r2hist', next);
 }
 
-// Maakt van de nummers hetzelfde soort gegevens als bij KINK: speelt er een nummer, praten ze, of is het een blok?
+// Maakt van de nummers hetzelfde soort gegevens als bij KINK: speelt er een nummer of is het een blok?
 export function npoNow(items, now, inWindow) {
   const last = items[0],
     end = last.dur ? last.start + last.dur : 0,
@@ -85,6 +87,25 @@ export function npoNow(items, now, inWindow) {
     const breakStart = same ? prev.breakStart : inWindow(end) ? end : now;
     return { ...last, isBreak: true, breakStart, at: now };
   }
-  // Buiten reclametijd: de presentator praat
-  return { ...last, title: '', artist: '', pos: 0, isBreak: false, breakStart: 0, at: now };
+  // Buiten reclametijd: NPO is laat of de presentator praat. Het laatst bekende nummer blijft staan.
+  return { ...last, isBreak: false, breakStart: 0, at: now };
+}
+
+// Is het nummer volgens NPO al afgelopen, terwijl er nog geen nieuw nummer is?
+export function ended(k, now) {
+  return !!(channel().npo && k?.dur && now >= k.start + k.dur);
+}
+
+// Zo lang na de eindtijd van NPO hoor je het einde van een nummer (gemeten: 17 tot 25 seconden)
+export const NPO_LAG_MS = 25000;
+
+// Top 2000: NPO is soms laat, maar de volgorde ligt vast. Is het nummer afgelopen, dan is dit het nummer dat je nu hoort.
+// Niet rond het hele en halve uur: dan kan er ook reclame komen.
+export function expected(now) {
+  const k = S.kinkNow;
+  if (!top2000() || !k?.pos || k.isBreak || !k.dur) return null;
+  const end = k.start + k.dur;
+  if (now < end + NPO_LAG_MS || inAdWindow(end) || inAdWindow(now)) return null;
+  const s = songAt(k.pos - 1);
+  return s && { pos: s.pos, title: s.title, artist: s.artist, start: end, guess: true };
 }

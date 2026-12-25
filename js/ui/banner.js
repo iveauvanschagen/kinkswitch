@@ -3,16 +3,16 @@ import { S } from '../state.js';
 import { $, radio } from '../dom.js';
 import { top2000, zender } from '../kink/channel.js';
 import { metaFresh } from '../kink/meta.js';
-import { npoHistory } from '../kink/npo.js';
+import { expected, npoHistory } from '../kink/npo.js';
 import { lastPlace, songAt } from '../kink/top2000.js';
 import { fmt } from '../util.js';
 
 // Tijdens de Top 2000: het volgende nummer alvast in de banner
 function straks() {
   if (!top2000()) return '';
-  const cur = S.kinkNow?.pos ? S.kinkNow : lastPlace(npoHistory());
+  const cur = expected(Date.now()) || (S.kinkNow?.pos ? S.kinkNow : lastPlace(npoHistory()));
   const s = cur && songAt(cur.pos - 1);
-  return s ? 'Straks #' + s.pos + ': ' + s.artist + ' - ' + s.title : '';
+  return s ? 'Straks: ' + s.artist + ' - ' + s.title : '';
 }
 
 export function renderAd(now) {

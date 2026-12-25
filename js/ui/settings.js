@@ -9,7 +9,7 @@ import { spDevices } from '../spotify/player.js';
 import { ls } from '../store.js';
 import { delayMs, setAway, tick } from '../switcher.js';
 import { msg, saved, setSw } from './status.js';
-import { renderAuto, renderFavBtns, renderSpIssue, showKink, updateMediaInfo } from './tiles.js';
+import { radioSong, renderAuto, renderFavBtns, renderSpIssue, showKink, updateMediaInfo } from './tiles.js';
 import { norm } from '../util.js';
 import { keepAwake } from '../wakelock.js';
 import { setSpeed, speedOn } from '../speed.js';
@@ -281,7 +281,7 @@ export function bindSettings() {
     const on = !yearOn();
     ls('ks_year', on ? '1' : '0');
     setSw('swYear', on);
-    showYear(S.kinkNow?.isBreak ? '' : S.kinkNow?.artist, S.kinkNow?.title);
+    showYear(radioSong()?.artist, radioSong()?.title);
     saved('jaartal ' + (on ? 'aan' : 'uit'));
   };
 
@@ -304,6 +304,9 @@ export function bindSettings() {
     const k = CHANNELS[$('channel').value] ? $('channel').value : 'kink';
     ls('ks_channel', k);
     S.kinkNow = null;
+    S.kinkShown = null;
+    S.banNext = 0;
+    S.banMissed = 0;
     S.lastKinkData = '';
     S.lastKinkSong = '';
     S.lastFavKey = '';
