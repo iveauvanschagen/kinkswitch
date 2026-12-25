@@ -32,6 +32,17 @@ export function channelKey() {
   return CHANNELS[k] ? k : 'kink';
 }
 
+// Deellink die meteen op een zender opent, bijvoorbeeld ?zender=radio2. Daarna verdwijnt het uit het adres.
+export function channelFromLink() {
+  const q = new URLSearchParams(location.search),
+    k = (q.get('zender') || '').toLowerCase();
+  if (!k) return;
+  if (Object.hasOwn(CHANNELS, k)) ls('ks_channel', k);
+  q.delete('zender');
+  const rest = q.toString();
+  history.replaceState({}, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+}
+
 export function channel() {
   return CHANNELS[channelKey()];
 }

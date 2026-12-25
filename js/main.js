@@ -14,7 +14,7 @@ import { bindSettings } from './ui/settings.js';
 import { bindTour, firstTour } from './ui/tour.js';
 import { msg } from './ui/status.js';
 import { say } from './texts.js';
-import { applyChannel } from './kink/channel.js';
+import { applyChannel, channelFromLink } from './kink/channel.js';
 import { bindWatch } from './kink/watch.js';
 import { bindHome, renderAuto, renderSpotIdle, setMode, setPP } from './ui/tiles.js';
 import { keepAwake } from './wakelock.js';
@@ -42,6 +42,7 @@ document.addEventListener('visibilitychange', () => {
 for (const k of OLD_KEYS) if (ls(k) !== null) ls(k, null);
 
 // Eerste toestand tonen
+channelFromLink();
 applyChannel();
 renderAuto();
 setPP(false);

@@ -20,7 +20,7 @@ One week a year, the Netherlands agrees on what's on the radio. So KINK Switch n
 - **Skip the ads and the news.** Your own Spotify playlist fills the gap, and you're back when the countdown continues.
 - **Made for the big screen.** Put it on your TV and leave it there until New Year's Eve.
 
-Open the app, tap the gear and pick **NPO Radio 2** under Zender. Listening and the planning work right away, Spotify is optional.
+Open it on Radio 2 right away: **https://iveauvanschagen.github.io/kinkswitch/?zender=radio2** (or tap the gear and pick NPO Radio 2 under Zender). Listening and the planning work right away, Spotify is optional.
 
 ## Why you want this
 
