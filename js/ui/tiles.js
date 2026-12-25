@@ -4,6 +4,7 @@ import { isFav, toggleFav } from '../artists.js';
 import { catchSong, isCaught, loadMiss } from '../catch.js';
 import { $, radio } from '../dom.js';
 import { ICON_ADD, ICON_CHECK } from '../icons.js';
+import { missName, top2000, zender } from '../kink/channel.js';
 import { kinkTap } from '../kink/radio.js';
 import { wantKink } from '../kink/watch.js';
 import { knownYear, yearFor, yearOn } from '../kink/year.js';
@@ -57,7 +58,7 @@ export function renderSpIssue() {
       : S.spWatchUntil
         ? 'Even kijken...'
         : 'Tik om Spotify te openen';
-  $('spotSong').textContent = 'KINK speelt gewoon door';
+  $('spotSong').textContent = zender() + ' speelt gewoon door';
   $('spotFav').hidden = true;
 }
 
@@ -70,27 +71,28 @@ export function blinkSpotify() {
 }
 
 export function updateMediaInfo() {
-  let title = 'KINK live',
-    artist = 'KINK';
+  const live = zender() + ' live';
+  let title = live,
+    artist = zender();
   if (S.mode === 'spotify' && S.spotNow) {
     title = S.spotNow.title;
     artist = S.spotNow.artist || 'Spotify';
   } else if (S.mode === 'kink' && S.kinkNow) {
     if (S.kinkNow.isBreak) {
       title = 'Reclame of nieuws';
-      artist = 'KINK';
+      artist = zender();
     } else if (S.kinkNow.title) {
-      title = S.kinkNow.title;
-      artist = S.kinkNow.artist || 'KINK';
+      title = (S.kinkNow.pos ? '#' + S.kinkNow.pos + ' ' : '') + S.kinkNow.title;
+      artist = S.kinkNow.artist || zender();
     }
   }
-  document.title = title === 'KINK live' ? 'KINK Switch' : title + ' - ' + artist;
+  document.title = title === live ? 'KINK Switch' : title + ' - ' + artist;
   if ('mediaSession' in navigator && S.mode === 'kink') {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
         artist,
-        album: 'KINK live',
+        album: live,
         artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }],
       });
     } catch (e) {}
@@ -152,6 +154,7 @@ export function renderFavBtns() {
 export function showTab(t) {
   $('tabPlay').classList.toggle('on', t === 'play');
   $('tabMiss').classList.toggle('on', t === 'miss');
+  $('tabMiss').textContent = missName();
   $('panePlay').hidden = t !== 'play';
   $('paneMiss').hidden = t !== 'miss';
   if (t === 'miss') loadMiss();
@@ -229,7 +232,7 @@ export function bindHome() {
   // Stuurwielknoppen en vergrendelscherm: "volgende" tijdens KINK slaat het nummer over
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: 'KINK live',
+      title: zender() + ' live',
       artist: 'KINK Switch',
       artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }],
     });
@@ -250,9 +253,16 @@ export function pauseKink() {
   radio.pause();
 }
 
-// Jaartal als label naast de artiest op de KINK-tegel (via MusicBrainz, onthouden per nummer)
+// Jaartal (of plek in de Top 2000) als label naast de artiest op de KINK-tegel (via MusicBrainz, onthouden per nummer)
 export function showYear(artist, title) {
   const tag = $('kinkYear');
+  // Top 2000: de plek in de lijst in plaats van het jaartal
+  const pos = top2000() && title ? S.kinkNow?.pos : 0;
+  tag.classList.toggle('pos', !!pos);
+  if (pos || top2000()) {
+    tag.textContent = pos ? '#' + pos : '';
+    return;
+  }
   if (!yearOn() || !artist || !title) {
     tag.textContent = '';
     return;

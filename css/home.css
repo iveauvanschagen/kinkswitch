@@ -48,6 +48,9 @@
   letter-spacing: 0.01em;
   line-height: 1;
 }
+.brand .wm b {
+  font-weight: inherit;
+}
 .brand .wm span {
   color: var(--kink);
 }
@@ -200,7 +203,7 @@
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: #22262e;
+  background: var(--raise);
 }
 .src .ico svg {
   width: 30px;
@@ -293,7 +296,7 @@
   border-radius: 10px;
   font-weight: 900;
   font-size: 14px;
-  background: #22262e;
+  background: var(--raise);
   color: var(--text);
   border: 1px solid var(--line);
   z-index: 2;
@@ -331,7 +334,7 @@
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: #22262e;
+  background: var(--raise);
   border: 1px solid var(--line);
   color: var(--text);
 }
@@ -363,8 +366,8 @@
 }
 .ibtn.done,
 .tile:has(.src.active) .ibtn.done {
-  background: #0b0d10;
-  border-color: #0b0d10;
+  background: var(--inset);
+  border-color: var(--inset);
   color: var(--kink);
 }
 .ibtn.busy {
@@ -417,7 +420,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  background: #0b0d10;
+  background: var(--inset);
   padding: 6px;
   border-radius: 10px;
   margin: 6px 0 12px;
@@ -431,7 +434,7 @@
   color: var(--muted);
 }
 .tabs button.on {
-  background: #22262e;
+  background: var(--raise);
   color: var(--text);
 }
 .pin {
@@ -453,7 +456,7 @@
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: #1b1f27;
+  background: var(--raise3);
 }
 .pl .cov svg {
   width: 34px;
@@ -466,7 +469,7 @@
   align-items: center;
   padding: 8px;
   border-radius: 10px;
-  background: #0b0d10;
+  background: var(--inset);
   border: 1px solid var(--line);
   margin-top: 8px;
 }
@@ -489,7 +492,7 @@
 }
 .miss .ibtn.done {
   color: var(--kink);
-  background: #22262e;
+  background: var(--raise);
   border-color: var(--line);
 }
 
@@ -547,7 +550,7 @@
   letter-spacing: 0.12em;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #22262e;
+  background: var(--raise);
   color: var(--muted);
 }
 .src.kink.active {
@@ -920,4 +923,131 @@
 }
 .spd[hidden] {
   display: none;
+}
+
+/* Top 2000: plek in de lijst op de tegel */
+.src .np .yr.pos {
+  font-size: clamp(17px, 5vw, 22px) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0;
+  opacity: 1 !important;
+  border: 0;
+  background: var(--place, var(--hot));
+  color: #fff;
+}
+/* Top 2000 planning: de volgende nummers groot, de vorige rustiger */
+#missInfo {
+  margin: 0 0 4px;
+}
+.miss.plan {
+  grid-template-columns: auto minmax(0, 1fr) auto 56px;
+}
+.miss.plan .place {
+  min-width: 62px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  background: var(--kink);
+  color: var(--kink-ink);
+}
+.miss.plan .who {
+  min-width: 0;
+}
+.miss.plan b,
+.miss.plan small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.miss.next b {
+  font-size: 18px;
+}
+.miss.next small {
+  font-size: 15px;
+}
+.miss.past .place {
+  background: var(--raise);
+  color: var(--text);
+}
+#missList h3 {
+  margin: 14px 0 0;
+  letter-spacing: 0;
+  font-size: 16px;
+}
+@media (max-width: 440px) {
+  .miss.plan {
+    grid-template-columns: auto minmax(0, 1fr) 48px;
+    column-gap: 10px;
+  }
+  .miss.plan .ibtn {
+    width: 48px;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .miss.plan .place {
+    grid-row: 1;
+  }
+  .miss.plan time {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: center;
+    font-size: 12px;
+  }
+  .miss.plan .who {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .miss.plan {
+    row-gap: 2px;
+  }
+}
+/* Zendernaam in het kopje van de tegel */
+.src .np em .zn {
+  text-transform: uppercase;
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+  opacity: 1;
+  margin: 0;
+}
+/* Liggende telefoon: zoveel mogelijk nummers uit de planning in beeld */
+@media (max-height: 560px) and (orientation: landscape) {
+  #plModal {
+    padding: 8px;
+  }
+  #plModal .modalbox {
+    width: min(900px, 100%);
+    max-height: 100%;
+    padding: 10px 14px;
+  }
+  #plModal h2,
+  .radio2 #missInfo {
+    display: none;
+  }
+  #plModal .tabs {
+    margin: 0 0 6px;
+    padding: 4px;
+  }
+  #missList h3 {
+    margin-top: 6px;
+  }
+  .planrows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .miss.plan {
+    margin: 0;
+    padding: 4px 6px;
+  }
+  .miss.plan .ibtn {
+    height: 44px;
+  }
+  #closePl {
+    min-height: 48px;
+  }
 }

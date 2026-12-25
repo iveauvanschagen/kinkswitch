@@ -3,6 +3,7 @@ import { S } from '../state.js';
 import { APP_VERSION, IS_PHONE, KEEP_EVERY } from '../config.js';
 import { $ } from '../dom.js';
 import { LOG, TAB_ID, catName, fmtT, logExport } from '../log.js';
+import { channel } from '../kink/channel.js';
 import { api } from '../spotify/api.js';
 import { getToken, hasLogin } from '../spotify/auth.js';
 import { keepAwakeSpotify, keepOn } from '../spotify/keepawake.js';
@@ -43,6 +44,7 @@ export function renderSum() {
   const exp = +(ls('ks_expiry') || 0),
     left = Math.round((exp - Date.now()) / 60000);
   const items = [
+    ['ZENDER', channel().name],
     ['VERSIE', APP_VERSION + ' (tab ' + TAB_ID + ')'],
     [
       'APPARAAT',
@@ -85,7 +87,7 @@ export function renderSum() {
         (S.spIssue ? ', <span class="bad">' + S.spIssue + '</span>' : ''),
     ],
     [
-      'KINK-GEGEVENS',
+      'ZENDERGEGEVENS',
       S.kinkNow ? Math.round((Date.now() - S.kinkNow.at) / 1000) + ' s oud' : '<span class="bad">geen</span>',
     ],
     ['ZICHTBAAR', document.visibilityState],

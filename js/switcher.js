@@ -4,6 +4,7 @@ import { S } from './state.js';
 import { isBanned, isFav } from './artists.js';
 import { MAX_AWAY, SKIP_EARS, SKIP_PUNS } from './config.js';
 import { $, radio } from './dom.js';
+import { channel, waitKey, zender } from './kink/channel.js';
 import { metaDue, metaFresh } from './kink/meta.js';
 import { startKink } from './kink/radio.js';
 import { watchKink } from './kink/watch.js';
@@ -21,10 +22,10 @@ import { setMode } from './ui/tiles.js';
 import { buzz, hhmm, pickOther } from './util.js';
 
 // vangnet: nooit langer dan 10 minuten weg
-// Wachttijd voordat de app KINK verlaat. Standaard 20 s.
+// Wachttijd voordat de app KINK verlaat. Standaard 20 s, bij Radio 2 30 s.
 export function delayMs() {
-  const v = ls('ks_delay2');
-  return Math.max(0, Math.min(60, v === null || v === '' ? 20 : Number(v) || 0)) * 1000;
+  const v = ls(waitKey());
+  return Math.max(0, Math.min(60, v === null || v === '' ? channel().wait : Number(v) || 0)) * 1000;
 }
 
 export function setAway(v) {
@@ -59,7 +60,7 @@ export function setHandled(v) {
 
 export async function autoToSpotify(breakStart) {
   setHandled(breakStart);
-  LOG('switch', 'info', 'Reclame/nieuws op KINK: naar Spotify');
+  LOG('switch', 'info', 'Reclame/nieuws op ' + zender() + ': naar Spotify');
   if (!hasLogin()) return msg('Automatisch wisselen kan niet: Spotify is niet gekoppeld.', true);
   S.busy = true;
   try {
@@ -79,7 +80,7 @@ export async function autoToSpotify(breakStart) {
 }
 
 export async function autoToKink(why) {
-  LOG('switch', 'info', 'Terug naar KINK: ' + why);
+  LOG('switch', 'info', 'Terug naar ' + zender() + ': ' + why);
   // Weg geweest voor Must skip of een overgeslagen nummer? Dan was er geen reclame.
   const wasSkip = !!S.skipInfo;
   setAway(0);
@@ -126,13 +127,14 @@ export function tick() {
         fresh &&
         !S.kinkNow.isBreak &&
         S.kinkNow.title &&
+        now >= S.kinkNow.start + channel().back * 1000 &&
         !isBanned(S.kinkNow.artist) &&
         S.kinkNow.artist + S.kinkNow.title !== S.skipKey
       )
         autoToKink(
-          'Weer muziek op KINK: ' + (S.kinkNow.artist ? S.kinkNow.artist + ' - ' : '') + S.kinkNow.title
+          'Weer muziek op ' + zender() + ': ' + (S.kinkNow.artist ? S.kinkNow.artist + ' - ' : '') + S.kinkNow.title
         );
-      else if (now - S.autoAway > MAX_AWAY) autoToKink('Terug naar KINK (na 10 minuten)');
+      else if (now - S.autoAway > MAX_AWAY) autoToKink('na 10 minuten');
     } else if (
       S.auto &&
       S.mode === 'kink' &&
@@ -190,7 +192,7 @@ export async function skipSong() {
 
 export async function banToSpotify(key, artist) {
   S.banHandled = key;
-  LOG('switch', 'info', 'Must skip op KINK (' + artist + '): naar Spotify');
+  LOG('switch', 'info', 'Must skip op ' + zender() + ' (' + artist + '): naar Spotify');
   if (!hasLogin()) return;
   S.busy = true;
   try {

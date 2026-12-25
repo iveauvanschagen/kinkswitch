@@ -1,7 +1,9 @@
-// KINK Catch: nummers van KINK bewaren in een eigen Spotify-playlist, en Gemist op KINK.
+// KINK Catch: nummers van KINK bewaren in een eigen Spotify-playlist, Gemist op de zender en de Top 2000 planning.
 import { S } from './state.js';
 import { CATCH_NAME } from './config.js';
-import { metaUrl } from './kink/channel.js';
+import { channel, channelKey, metaUrl, missName, top2000, zender } from './kink/channel.js';
+import { fetchNpo, npoHistory } from './kink/npo.js';
+import { lastPlace, loadList, played, upcoming } from './kink/top2000.js';
 import { knownYear, yearFor, yearOn } from './kink/year.js';
 import { $ } from './dom.js';
 import { ICON_ADD, ICON_CHECK } from './icons.js';
@@ -120,35 +122,103 @@ export async function catchSong(artist, title, btn) {
   btn?.classList.remove('busy');
 }
 
+// Eerste tab onder Playlist: de Top 2000 planning, of de laatste nummers op de zender
 export async function loadMiss() {
+  const key = channelKey();
   $('missList').innerHTML = '<p>Laden...</p>';
+  $('missInfo').textContent = '';
+  let items = [];
   try {
-    const r = await fetch(metaUrl() + '&numberToFetch=50&_=' + Date.now(), { cache: 'no-store' });
-    const x = new DOMParser().parseFromString(await r.text(), 'text/xml');
-    S.missItems = [...x.querySelectorAll('nowplaying-info')]
-      .map(el => {
-        const p = {};
-        el.querySelectorAll('property').forEach(q => (p[q.getAttribute('name')] = q.textContent));
-        return {
-          type: el.getAttribute('type'),
-          start: +p.cue_time_start || 0,
-          title: p.cue_title || '',
-          artist: p.track_artist_name || '',
-        };
-      })
-      .filter(i => i.type !== 'ad' && i.title && i.artist)
-      .sort((a, b) => b.start - a.start)
-      // Een deel van de items is reclame, jingle of presentator: ruim ophalen en de laatste 10 nummers tonen
-      .slice(0, 10);
-  } catch (e) {
-    S.missItems = [];
-  }
+    if (channel().npo) {
+      await loadList();
+      await fetchNpo().catch(() => {});
+      items = npoHistory().slice(0, 10);
+    } else {
+      const r = await fetch(metaUrl() + '&numberToFetch=50&_=' + Date.now(), { cache: 'no-store' });
+      const x = new DOMParser().parseFromString(await r.text(), 'text/xml');
+      items = [...x.querySelectorAll('nowplaying-info')]
+        .map(el => {
+          const p = {};
+          el.querySelectorAll('property').forEach(q => (p[q.getAttribute('name')] = q.textContent));
+          return {
+            type: el.getAttribute('type'),
+            start: +p.cue_time_start || 0,
+            title: p.cue_title || '',
+            artist: p.track_artist_name || '',
+          };
+        })
+        .filter(i => i.type !== 'ad' && i.title && i.artist)
+        .sort((a, b) => b.start - a.start)
+        // Een deel van de items is reclame, jingle of presentator: ruim ophalen en de laatste 10 nummers tonen
+        .slice(0, 10);
+    }
+  } catch (e) {}
+  if (key !== channelKey()) return;
+  S.missItems = items;
   renderMiss();
+}
+
+// Nieuw nummer op Radio 2 terwijl de lijst openstaat: meteen bijwerken
+export function refreshMiss() {
+  if (!$('plModal').classList.contains('show') || $('paneMiss').hidden) return;
+  S.missItems = npoHistory().slice(0, 10);
+  renderMiss();
+}
+
+function button(it) {
+  const done = isCaught(it.artist, it.title),
+    b = document.createElement('button');
+  b.className = 'ibtn' + (done ? ' done' : '');
+  b.setAttribute('aria-label', it.artist + ' - ' + it.title + ' toevoegen aan KINK Catch');
+  b.innerHTML = done ? ICON_CHECK : ICON_ADD;
+  b.onclick = () => catchSong(it.artist, it.title, b);
+  return b;
+}
+
+// Top 2000 planning: eerst de volgende 10 nummers, daaronder de vorige 10
+function renderPlan(box) {
+  const hist = npoHistory(),
+    cur = lastPlace(hist);
+  $('tabMiss').textContent = missName();
+  if (!cur || !S.topList) {
+    $('missInfo').textContent = '';
+    box.innerHTML = '<p>Nog geen nummer uit de Top 2000 herkend. Probeer het zo nog eens.</p>';
+    return;
+  }
+  const live = Date.now() - cur.start < 20 * 60000;
+  $('missInfo').textContent =
+    (live ? 'Nu' : 'Laatst herkend om ' + hhmm(cur.start)) + ': #' + cur.pos + ' ' + cur.artist + ' - ' + cur.title;
+  box.innerHTML = '';
+  const block = (name, items, about, cls) => {
+    const h = document.createElement('h3');
+    h.textContent = name;
+    const rows = document.createElement('div');
+    rows.className = 'planrows';
+    box.append(h, rows);
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'miss plan ' + cls;
+      row.innerHTML = '<span class="place"></span><span class="who"><b></b><small></small></span><time></time>';
+      row.querySelector('.place').textContent = '#' + it.pos;
+      row.querySelector('b').textContent = it.artist;
+      row.querySelector('small').textContent = it.title;
+      row.querySelector('time').textContent = it.at ? (about ? '± ' : '') + hhmm(it.at) : '';
+      row.appendChild(button(it));
+      rows.appendChild(row);
+    });
+  };
+  const next = upcoming(cur, 10);
+  if (next.length) block('Straks', next, true, 'next');
+  else box.innerHTML = '<p>De nummer 1 is bereikt. Tot volgend jaar!</p>';
+  block('Net geweest', played(cur, 10, hist), false, 'past');
 }
 
 export function renderMiss() {
   const box = $('missList');
   if (!box) return;
+  if (top2000()) return renderPlan(box);
+  $('missInfo').textContent =
+    'De laatste nummers op ' + zender() + '. Tik op het icoon om er een toe te voegen aan KINK Catch.';
   if (!S.missItems.length) {
     box.innerHTML = '<p>Nog geen nummers gevonden. Probeer het zo nog eens.</p>';
     return;
@@ -157,20 +227,12 @@ export function renderMiss() {
   S.missItems.forEach(it => {
     const row = document.createElement('div');
     row.className = 'miss';
-    const done = isCaught(it.artist, it.title);
-    row.innerHTML =
-      '<time></time><span style="min-width:0"><b></b><small></small></span><button class="ibtn' +
-      (done ? ' done' : '') +
-      '" aria-label="Toevoegen aan KINK Catch">' +
-      (done ? ICON_CHECK : ICON_ADD) +
-      '</button>';
+    row.innerHTML = '<time></time><span style="min-width:0"><b></b><small></small></span>';
     row.querySelector('time').textContent = hhmm(it.start);
     // Jaartal achter de titel: bekend meteen, anders opzoeken (één per seconde, dus ze komen er één voor één bij)
     if (yearOn()) {
       const yr = document.createElement('span');
       yr.className = 'yr';
-      row.querySelector('small').after(yr);
-      row.querySelector('small').classList.add('withyr');
       const wrap = document.createElement('span');
       wrap.className = 'songrow';
       row.querySelector('small').before(wrap);
@@ -181,8 +243,7 @@ export function renderMiss() {
     }
     row.querySelector('b').textContent = it.artist;
     row.querySelector('small').textContent = it.title;
-    const b = row.querySelector('button');
-    b.onclick = () => catchSong(it.artist, it.title, b);
+    row.appendChild(button(it));
     box.appendChild(row);
   });
 }

@@ -1,4 +1,5 @@
 // De teksten onderin. Waar er meer zijn, wisselt de app af (nooit twee keer dezelfde achter elkaar).
+import { zender } from './kink/channel.js';
 import { pickOther } from './util.js';
 
 export const T = {
@@ -8,10 +9,10 @@ export const T = {
     'Reclame. Spotify, neem jij even over?',
     '1+1 gratis?? Nope, jij verdient muziek!',
   ],
-  back: ['Reclame voorbij. KINK, we zijn er weer.', 'De kust is veilig. Terug naar KINK.'],
-  backSkip: ['De kust is veilig. Terug naar KINK.'],
+  back: ['Reclame voorbij. {zender}, we zijn er weer.', 'De kust is veilig. Terug naar {zender}.'],
+  backSkip: ['De kust is veilig. Terug naar {zender}.'],
   ban: ['{band}? Nope.', '{band}? Vandaag even niet.', '{band}? Mooi niet.', '{band}? Hard no.'],
-  skipped: ['Dit nummer wordt even overgeslagen.', 'Next! Zo terug bij KINK.'],
+  skipped: ['Dit nummer wordt even overgeslagen.', 'Next! Zo terug bij {zender}.'],
   sillyStart: [
     'Paniekknop ingedrukt. Blijf kalm.',
     'Noodprocedure gestart...',
@@ -33,16 +34,16 @@ export const T = {
   released: 'Losgelaten. Weg uit KINK Catch.',
   spotifyBack: 'Spotify is wakker. Wisselen kan weer.',
   start: 'Gitaar gestemd. Klaar om te gaan.',
-  kinkFail: 'KINK hapert. Nog een tik op KINK?',
+  kinkFail: '{zender} hapert. Nog een tik op {zender}?',
   spotifyFail: 'Spotify slaapt nog. Por hem wakker met een tik op de tegel.',
 };
 
 const last = {};
 
-// Een tekst kiezen, met {band} en {song} ingevuld
+// Een tekst kiezen, met {band}, {song} en {zender} ingevuld
 export function say(key, vars = {}) {
   const v = T[key];
   let s = Array.isArray(v) ? (last[key] = pickOther(v, last[key])) : v;
   for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
-  return s;
+  return s.replaceAll('{zender}', zender());
 }

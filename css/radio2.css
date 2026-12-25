@@ -1,0 +1,389 @@
+/* Radio 2: rode kop, witte kaarten en zachte rozige knoppen. Alleen actief als NPO Radio 2 is gekozen. */
+.radio2 {
+  color-scheme: light;
+  --red: #cf2520;
+  --bar: 74px;
+  --bg: #fff;
+  --panel: #fff;
+  --panel2: #fff;
+  --line: #ecdcda;
+  --text: #201514;
+  --muted: #6d5a58;
+  --kink: #c62a24;
+  --kink-ink: #fff;
+  --spot: #0e7a39;
+  --hot: #c62a24;
+  --inset: #faf4f3;
+  --raise: #f1e2e0;
+  --raise2: #fff;
+  --raise3: #f1e2e0;
+  --edge: #ecdcda;
+  --edge2: #ecdcda;
+  --swoff: #c4b3b1;
+  --warn: #b86e00;
+  --warntext: #8a4f00;
+  --place: #c62a24;
+}
+.radio2 body {
+  background: #fff;
+}
+.radio2 .app {
+  isolation: isolate;
+}
+
+/* Rode kop over de volle breedte; de kaarten vallen er een stukje overheen */
+.radio2 .top,
+.radio2 .banner {
+  color: #fff;
+}
+.radio2 .banner {
+  position: relative;
+  background: none;
+  border-color: transparent;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.radio2 .banner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -50vw;
+  right: -50vw;
+  top: -220px;
+  bottom: -64px;
+  background: linear-gradient(125deg, transparent 46%, #b81d19 46% 56%, transparent 56%) var(--red);
+}
+.radio2 .brand rect {
+  fill: #a91915;
+}
+.radio2 .brand path {
+  stroke: #fff;
+}
+.radio2 .brand .wm span {
+  color: #fff;
+}
+.radio2 .silly {
+  background: none;
+  border-color: #ffffff80;
+  color: #fff;
+}
+.radio2 .banner .dot {
+  background: #fff;
+  color: #fff;
+}
+.radio2 .banner small,
+.radio2 .spd .unit,
+.radio2 .spd .gps,
+.radio2 .spd .gps.warn {
+  color: #ffe9e7;
+}
+.radio2 .banner .eyebrow {
+  color: #ffd9d6;
+}
+.radio2 .spd {
+  border-left-color: #ffffff40;
+}
+.radio2 .spd .gps i,
+.radio2 .spd .gps.warn i {
+  background: #fff;
+}
+.radio2 .spd .num.off {
+  color: #ffffff8c;
+}
+/* Reclame bezig: donkerder vlak. Reclame overgeslagen: wit vlak, dat valt op. */
+.radio2 .banner.now,
+.radio2 .banner.soon,
+.radio2 .banner.away {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.radio2 .banner.now,
+.radio2 .banner.soon {
+  background: #8f1512;
+}
+.radio2 .banner.away {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 6px 18px #0000002e;
+}
+.radio2 .banner.away .dot {
+  background: var(--red);
+}
+.radio2 .banner.away small,
+.radio2 .banner.away .unit,
+.radio2 .banner.away .gps {
+  color: var(--muted);
+}
+.radio2 .banner.away .eyebrow {
+  color: #b3211d;
+}
+.radio2 .banner.away .spd {
+  border-left-color: var(--line);
+}
+.radio2 .banner.away .gps i {
+  background: var(--red);
+}
+
+/* Kaarten: balk met naam en knoppen, daaronder het nummer */
+.radio2 .src,
+.radio2 .src.active {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--bar) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 0 18px;
+  background: linear-gradient(var(--head, var(--raise)) var(--bar), #fff var(--bar));
+  border: 0;
+  border-radius: 16px;
+  color: var(--text);
+  box-shadow: 0 8px 24px #3a0b0926, 0 1px 4px #3a0b091f;
+}
+/* Naam en nummer zitten in één vak; zo krijgen ze elk hun eigen plek op de kaart */
+.radio2 .src > span:last-child {
+  display: contents;
+}
+.radio2 .src .ico {
+  width: 42px;
+  height: 42px;
+  background: #fff;
+  color: var(--red);
+}
+.radio2 .src .ico svg {
+  width: 25px;
+  height: 25px;
+}
+.radio2 .src .name {
+  font-size: 23px;
+  white-space: nowrap;
+}
+.radio2 .src .np {
+  grid-column: 1 / -1;
+  align-self: start;
+  margin: 24px 0 0;
+}
+.radio2 .src .np strong {
+  padding-bottom: 0.1em;
+}
+.radio2 .src .np em {
+  color: #b3211d;
+  opacity: 1;
+}
+.radio2 .src .np > span:not(.songrow) {
+  opacity: 1;
+  color: var(--muted);
+}
+.radio2 .tile .src .tag {
+  left: auto;
+  right: 18px;
+  top: calc(var(--bar) + 14px);
+  background: var(--raise);
+  color: var(--text);
+}
+.radio2 .tile .src.spot .tag {
+  top: calc((var(--bar) - 28px) / 2);
+  background: #fff;
+}
+.radio2 .acts {
+  top: calc((var(--bar) - 48px) / 2);
+  right: 14px;
+}
+.radio2 .tile .ibtn {
+  width: 52px;
+  height: 48px;
+  background: #fff;
+  border-color: #fff;
+  color: #b3211d;
+}
+/* Speelt nu: rode balk voor de radio, donkere balk voor Spotify */
+.radio2 .src.kink.active {
+  --head: #a91915;
+}
+.radio2 .src.spot.active {
+  --head: #221a19;
+}
+.radio2 .src.active .name {
+  color: #fff;
+}
+.radio2 .src.active .ico,
+.radio2 .tile:has(.src.active) .ibtn:not(.on, .done) {
+  background: #ffffff29;
+  border-color: transparent;
+  color: #fff;
+}
+.radio2 .src.kink.active.live .tag {
+  background: #fde7e5;
+  color: #b3211d;
+}
+.radio2 .tile .src.spot.active .tag {
+  background: #ffffff29;
+  color: #fff;
+}
+.radio2 .tile:has(.src.spot.active) .src .tag {
+  right: 80px;
+}
+.radio2 .tile:has(.src) .ibtn.on {
+  background: #fff;
+  border-color: #fff;
+  color: var(--red);
+}
+.radio2 .tile:has(.src) .ibtn.done {
+  background: #fff;
+  border-color: #fff;
+  color: #201514;
+}
+/* Jouw muziek: donkerrode rand en een zachtroze kaart */
+.radio2 .src.kink.fav {
+  background: linear-gradient(var(--head, var(--raise)) var(--bar), #fff1ef var(--bar));
+  box-shadow: 0 0 0 3px #a91915, 0 8px 24px #3a0b0940;
+}
+.radio2 .src.kink.fav .np em::after {
+  color: var(--text);
+}
+.radio2 .src.kink.fresh:not(.active) {
+  animation-name: fresh2;
+}
+@keyframes fresh2 {
+  50% {
+    box-shadow: 0 0 0 5px #cf252066;
+  }
+}
+/* Spotify klaar of niet bereikbaar */
+.radio2 .src.spot.ready:not(.active) {
+  box-shadow: 0 8px 24px #3a0b0926, 0 1px 4px #3a0b091f;
+}
+.radio2 .src.spot.issue .np em,
+.radio2 .src.spot.ready .np em {
+  color: #b3211d;
+}
+.radio2 .src.spot.ready .tag::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #17934a;
+}
+.radio2 .src.spot.issue {
+  --head: #fbdcd9;
+  background: linear-gradient(var(--head) var(--bar), #fff var(--bar));
+}
+.radio2 .src.spot.issue .tag {
+  background: var(--red);
+  color: #fff;
+}
+
+/* Bediening en voet: dezelfde zachte knoppen als in de vensters */
+.radio2 .ctl,
+.radio2 .gear {
+  background: var(--raise);
+  border-color: transparent;
+}
+.radio2 .ctl svg,
+.radio2 .gear svg {
+  color: #b3211d;
+}
+.radio2 .status.err {
+  color: #b3211d;
+  font-weight: 700;
+}
+
+/* Vensters */
+.radio2 .modal .seg,
+.radio2 .modal .tabs,
+.radio2 .modal .dfil,
+.radio2 .sfoot .close {
+  background: var(--raise);
+}
+.radio2 .modal .seg .on,
+.radio2 .modal .tabs .on,
+.radio2 .modal .dfil .on {
+  background: #c62a24;
+  color: #fff;
+}
+.radio2 .sw::after {
+  background: #fff;
+}
+.radio2 .modal .ibtn.done {
+  background: #0e7a39;
+  border-color: #0e7a39;
+  color: #fff;
+}
+.radio2 .modal .pl.cur,
+.radio2 .modal .status2 .ok.yes {
+  background: #e4f4ea;
+}
+.radio2 .modal .status2 .ok.no {
+  background: #fbe3e1;
+}
+.radio2 .dlog {
+  color: #f5f6f8;
+}
+.radio2 #tour p {
+  color: var(--muted);
+}
+
+/* Smalle kaart: naam en knoppen passen niet naast het icoon */
+.radio2 .tile {
+  container-type: inline-size;
+}
+@container (max-width: 375px) {
+  .radio2 .src.kink .ico {
+    display: none;
+  }
+}
+@container (max-width: 300px) {
+  .radio2 .src.spot.active .tag {
+    display: none;
+  }
+}
+/* Smalle, lage en liggende schermen */
+@media (max-width: 380px) {
+  .radio2 .brand svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .radio2 .src .np strong {
+    font-size: clamp(22px, 3.2vw, 40px);
+  }
+}
+@media (max-height: 740px) {
+  .radio2 .src .np {
+    align-self: center;
+    margin: 0;
+  }
+  .radio2 .src.kink .tag {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .radio2 {
+    --bar: 52px;
+  }
+  .radio2 .src {
+    padding: 0 14px;
+    min-height: 0;
+  }
+  .radio2 .src .ico {
+    width: 34px;
+    height: 34px;
+  }
+  .radio2 .acts {
+    top: 5px;
+    right: 8px;
+    gap: 6px;
+  }
+  .radio2 .tile .ibtn {
+    width: 44px;
+    height: 42px;
+  }
+  .radio2 .ibtn svg {
+    width: 24px;
+    height: 24px;
+  }
+  .radio2 .src .name {
+    font-size: 18px;
+  }
+}

@@ -103,6 +103,8 @@ if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
     'wakelock',
     'speed',
     'kink/meta',
+    'kink/npo',
+    'kink/top2000',
     'kink/radio',
     'spotify/auth',
     'spotify/api',

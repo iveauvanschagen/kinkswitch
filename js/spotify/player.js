@@ -225,7 +225,7 @@ export async function playList() {
 export async function playListInner() {
   const context = playlistUri();
   if (!context) {
-    openPicker();
+    openPicker('play');
     throw Error('Kies eerst een playlist');
   }
   const dev = await deviceId();
@@ -292,8 +292,8 @@ export async function playListInner() {
   if (!(await verifySpotify())) {
     // Intussen zelf KINK gekozen? Dan is er niets mis, gewoon stoppen.
     if (seq !== S.kinkSeq) {
-      LOG('switch', 'info', 'Intussen KINK gekozen, Spotify-controle gestopt');
-      throw Error('Afgebroken: KINK gekozen');
+      LOG('switch', 'info', 'Intussen de radio gekozen, Spotify-controle gestopt');
+      throw Error('Afgebroken: radio gekozen');
     }
     throw Error('Geen Spotify-apparaat gevonden: Spotify meldt geen nummer. Open de Spotify-app.');
   }

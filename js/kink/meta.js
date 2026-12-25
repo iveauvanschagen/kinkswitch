@@ -6,7 +6,9 @@ import { bgOn } from '../ui/settings.js';
 import { renderFavBtns, showKink } from '../ui/tiles.js';
 import { fmt, hhmm } from '../util.js';
 import { AD_WINDOW_MIN, BREAK_MIN_MS } from '../config.js';
-import { channel, metaUrl } from './channel.js';
+import { channel, channelKey, metaUrl, zender } from './channel.js';
+import { fetchNpo, npoNow } from './npo.js';
+import { refreshMiss } from '../catch.js';
 
 export function metaFresh(now) {
   return S.kinkNow && now - S.kinkNow.at < 60000;
@@ -32,7 +34,27 @@ function kinkItems(items) {
     .join(', ');
 }
 
+// NPO Radio 2: nummers ophalen en dezelfde toestand vullen als bij KINK
+async function pollNpo(key) {
+  const items = await fetchNpo();
+  if (key !== channelKey() || !items.length) return;
+  const n = npoNow(items, Date.now(), inAdWindow),
+    prev = S.kinkNow;
+  if (n.isBreak && !prev?.isBreak) LOG('kink', 'info', 'Geen nummer sinds ' + hhmm(n.breakStart) + ': reclame of nieuws');
+  if (!n.isBreak && !n.title && prev?.title) LOG('kink', 'info', 'Geen nummer, buiten reclametijd: presentator');
+  S.kinkNow = n;
+  S.metaFails = 0;
+  const sig = items[0].start + '|' + items[0].title;
+  if (sig !== S.lastKinkData) {
+    S.lastKinkData = sig;
+    LOG('kink', 'info', 'Nummer: ' + (items[0].pos ? '#' + items[0].pos + ' ' : '') + items[0].artist + ' - ' + items[0].title);
+    refreshMiss();
+  }
+  showKink();
+}
+
 export async function pollMeta() {
+  const key = channelKey();
   // Zender zonder nummerinfo (KINK Distortion): niets ophalen, dus ook niet automatisch wisselen
   if (!channel().info) {
     S.kinkNow = null;
@@ -43,6 +65,7 @@ export async function pollMeta() {
   }
   if (document.visibilityState !== 'visible' && S.mode !== 'kink' && !bgOn()) return;
   try {
+    if (channel().npo) return await pollNpo(key);
     const r = await fetch(metaUrl() + '&numberToFetch=8&_=' + Date.now(), { cache: 'no-store' });
     const x = new DOMParser().parseFromString(await r.text(), 'text/xml');
     const items = [...x.querySelectorAll('nowplaying-info')]
@@ -58,6 +81,8 @@ export async function pollMeta() {
         };
       })
       .sort((a, b) => b.start - a.start);
+    // Intussen een andere zender gekozen? Dan horen deze gegevens er niet meer bij.
+    if (key !== channelKey()) return;
     const last = items[0];
     if (!last) return;
     // Blokdetectie: loop terug vanaf het nieuwste item tot het laatste echte nummer.
@@ -121,9 +146,10 @@ export async function pollMeta() {
     S.metaFails = 0;
     showKink();
   } catch (e) {
+    if (key !== channelKey()) return;
     S.metaFails++;
     if (S.metaFails === 1 || S.metaFails % 20 === 0)
-      LOG('kink', 'err', 'KINK-gegevens ophalen mislukt (' + S.metaFails + 'x): ' + e.message);
+      LOG('kink', 'err', zender() + '-gegevens ophalen mislukt (' + S.metaFails + 'x): ' + e.message);
     if (S.metaFails === 1) {
       $('kinkArtist').textContent = 'Live radio';
       $('kinkSong').textContent = '';
@@ -136,10 +162,10 @@ export async function pollMeta() {
 // tijdens een reclameblok elke 5 seconden en verder elke 15 seconden.
 export function nextMetaWait() {
   if (!S.kinkNow) return 15000;
-  if (S.kinkNow.isBreak || S.autoAway) return 2500; // tijdens een blok snel kijken, zodat terug naar KINK direct gaat
+  if (S.kinkNow.isBreak || S.autoAway) return channel().npo ? 5000 : 2500; // tijdens een blok snel kijken, zodat terug naar KINK direct gaat
   if (S.kinkNow.dur) {
     const left = S.kinkNow.start + S.kinkNow.dur - Date.now();
-    if (left > -60000 && left <= 4000) return 3000;
+    if (left > -60000 && left <= 4000) return channel().npo ? 5000 : 3000;
     if (left > 4000) return Math.max(3000, Math.min(15000, left - 2000));
   }
   return 15000;
@@ -148,10 +174,11 @@ export function nextMetaWait() {
 export function metaDue() {
   if (S.metaBusy || Date.now() < S.nextMetaAt) return;
   S.metaBusy = true;
+  const key = channelKey();
   pollMeta()
     .catch(() => {})
     .finally(() => {
       S.metaBusy = false;
-      S.nextMetaAt = Date.now() + nextMetaWait();
+      S.nextMetaAt = key === channelKey() ? Date.now() + nextMetaWait() : 0;
     });
 }

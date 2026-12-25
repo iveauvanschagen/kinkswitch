@@ -10,7 +10,7 @@ import { playlistUri } from '../spotify/player.js';
 import { autoToSpotify, setAway, setHandled } from '../switcher.js';
 import { clearMsg, msg } from '../ui/status.js';
 import { say } from '../texts.js';
-import { applyChannel } from './channel.js';
+import { applyChannel, zender } from './channel.js';
 import { fadeInKink, fadeReset } from './fade.js';
 import { wantKink } from './watch.js';
 import { setMode, setPP } from '../ui/tiles.js';
@@ -18,7 +18,7 @@ import { setMode, setPP } from '../ui/tiles.js';
 // Geeft true terug als KINK echt speelt
 export async function startKink(fromAuto) {
   S.iStarted = false;
-  LOG('switch', 'info', 'KINK starten' + (fromAuto ? ' (automatisch)' : ''));
+  LOG('switch', 'info', zender() + ' starten' + (fromAuto ? ' (automatisch)' : ''));
   if (!fromAuto) {
     setAway(0);
     S.pendingSwitch = null;
@@ -68,7 +68,7 @@ export async function kinkTap() {
     S.kinkNow.isBreak &&
     now - S.kinkNow.breakStart < 5 * 60000
   ) {
-    LOG('switch', 'info', 'KINK gekozen tijdens reclame/nieuws: meteen naar Spotify');
+    LOG('switch', 'info', zender() + ' gekozen tijdens reclame/nieuws: meteen naar Spotify');
     await autoToSpotify(S.kinkNow.breakStart);
     // Lukte het niet, dan toch KINK, zoals gevraagd
     if (S.mode !== 'spotify' && radio.paused) {

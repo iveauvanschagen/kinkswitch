@@ -13,18 +13,19 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/radio2.css">
 
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#171a21"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M120 196h220" stroke="#d9ff42"/><path d="M300 146l52 50-52 50" stroke="#d9ff42"/><path d="M392 316H172" stroke="#1ed760"/><path d="M212 266l-52 50 52 50" stroke="#1ed760"/></g></svg><div class="wm">KINK <span>SWITCH</span></div></div>
+    <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#171a21"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M120 196h220" stroke="#d9ff42"/><path d="M300 146l52 50-52 50" stroke="#d9ff42"/><path d="M392 316H172" stroke="#1ed760"/><path d="M212 266l-52 50 52 50" stroke="#1ed760"/></g></svg><div class="wm"><b id="brandName">KINK</b> <span>SWITCH</span></div></div>
     <div class="right"><button class="silly" id="silly" aria-label="Don't be silly afspelen">DON'T BE SILLY</button><div class="clock" id="clock">--:--</div></div>
   </header>
 
   <section class="banner" id="banner" aria-live="polite">
     <span class="dot"></span>
-    <div class="txt"><span class="eyebrow" id="adEyebrow" hidden>MUST SKIP</span><b id="adTitle">Muziek</b><small id="nextLabel">Wacht op gegevens van KINK</small></div>
+    <div class="txt"><span class="eyebrow" id="adEyebrow" hidden>MUST SKIP</span><b id="adTitle">Muziek</b><small id="nextLabel">Wacht op gegevens</small></div>
     <div class="count" id="countdown"></div>
     <div class="spd" id="speed" hidden><div class="spdval"><span class="num" id="spdNum">--</span><span class="unit">km/u</span></div><div class="gps warn" id="spdGps"><i></i><span id="spdGpsTxt">Zoekt GPS</span></div></div>
   </section>
@@ -33,7 +34,7 @@
     <div class="tile"><button class="src kink active" id="kinkMode" aria-label="KINK live">
       <span class="tag" id="state">UIT</span>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2"/><circle cx="12" cy="12" r="2"/></svg></span>
-      <span style="min-width:0"><span class="name" id="kinkName">KINK</span><span class="np"><em>NU OP KINK</em><strong><span id="kinkArtist">Live radio</span><span class="gtag" id="kinkGenre"></span></strong><span class="songrow"><span id="kinkSong"></span><span class="yr" id="kinkYear"></span></span></span></span>
+      <span style="min-width:0"><span class="name" id="kinkName">KINK</span><span class="np"><em>NU OP <span class="zn">KINK</span></em><strong><span id="kinkArtist">Live radio</span><span class="gtag" id="kinkGenre"></span></strong><span class="songrow"><span id="kinkSong"></span><span class="yr" id="kinkYear"></span></span></span></span>
     </button>
     <div class="acts"><button class="ibtn" id="kinkAdd" aria-label="Toevoegen aan KINK Catch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h12M3 12h12M3 18h7"/><path d="M18 13v8M14 17h8"/></svg></button><button class="ibtn" id="kinkFav" aria-label="Favoriet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2.1 0 3.8 1.2 5 3 1.2-1.8 2.9-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></button></div></div>
     <div class="tile"><button class="src spot" id="spotifyMode" aria-label="Spotify">
@@ -69,8 +70,12 @@
   </div>
   <div class="sbody">
     <div class="pane" id="paneAlg">
+      <div class="grp"><h4>Zender</h4>
+        <div class="line"><div class="tx"><b>Welke zender</b><small>KINK Distortion geeft geen nummerinfo, dus daar wisselt de app niet.</small></div><select class="numin selin" id="channel" aria-label="Zender"><option value="kink">KINK</option><option value="dna">KINK DNA</option><option value="distortion">KINK Distortion</option><option value="radio2">NPO Radio 2</option></select></div>
+        <div class="line"><div class="tx"><b>Jaartal tonen</b><small>Het jaar waarin het nummer uitkwam, op de tegel en in Gemist. Tijdens de Top 2000 zie je de plek in de lijst.</small></div><button class="sw" role="switch" id="swYear" aria-label="Jaartal tonen"></button></div>
+      </div>
       <div class="grp"><h4>Rijden</h4>
-        <div class="line"><div class="tx"><b>Wissel bij reclame en nieuws</b><small>Meldt KINK reclame of nieuws, dan naar Spotify. Muziek terug? Dan weer KINK.</small></div><button class="sw" role="switch" id="swAuto" aria-label="Wissel bij reclame en nieuws"></button></div>
+        <div class="line"><div class="tx"><b>Wissel bij reclame en nieuws</b><small>Meldt <span class="zn">KINK</span> reclame of nieuws, dan naar Spotify. Muziek terug? Dan weer <span class="zn">KINK</span>.</small></div><button class="sw" role="switch" id="swAuto" aria-label="Wissel bij reclame en nieuws"></button></div>
         <div class="line"><div class="tx"><b>Scherm aan houden</b><small>Handig in de houder: het scherm gaat niet uit zolang de app open is.</small></div><button class="sw" role="switch" id="swWake" aria-label="Scherm aan houden"></button></div>
         <div class="line"><div class="tx"><b>Snelheid tonen</b><small>Je snelheid in km/u bovenin, net als in Google Maps. Gebruikt GPS en houdt het scherm aan.</small></div><button class="sw" role="switch" id="swSpeed" aria-label="Snelheid tonen"></button></div>
         <div class="line"><div class="tx"><b>Ook op de achtergrond meekijken</b><small>Voor je computer: de app blijft wisselen als hij een tabblad op de achtergrond is.</small></div><button class="sw" role="switch" id="swBg" aria-label="Ook op de achtergrond meekijken"></button></div>
@@ -81,27 +86,23 @@
       <div class="grp"><h4>Diagnose</h4>
         <div class="line"><div class="tx"><b>Diagnose en log</b><small>Alles wat er misging, om te delen met Claude.</small></div><button class="btn" id="openDbg">Open</button></div>
       </div>
-      <div class="grp"><h4>Zender</h4>
-        <div class="line"><div class="tx"><b>Welke KINK</b><small>KINK Distortion geeft geen nummerinfo door, dus daar wisselt de app niet automatisch.</small></div><select class="numin selin" id="channel" aria-label="Zender"><option value="kink">KINK</option><option value="dna">KINK DNA</option><option value="distortion">KINK Distortion</option></select></div>
-        <div class="line"><div class="tx"><b>Jaartal tonen</b><small>Het jaar waarin het nummer op KINK uitkwam, op de tegel en in Gemist op KINK.</small></div><button class="sw" role="switch" id="swYear" aria-label="Jaartal tonen"></button></div>
-      </div>
       <div class="grp"><h4>Vertraging</h4>
-        <div class="line"><div class="tx"><b>Wacht voordat de app KINK verlaat</b><small>In seconden, bij reclame, nieuws of Must skip. Zodat je het eind van een nummer niet mist. Terug naar KINK gaat altijd direct.</small></div><input class="numin" id="delay" type="number" min="0" max="60" inputmode="numeric"></div>
-        <div class="line"><div class="tx"><b>Zachte overgang</b><small>In seconden: KINK fadet weg en weer op bij een wissel. 0 is uit.</small></div><input class="numin" id="fade" type="number" min="0" max="3" step="0.5" inputmode="decimal"></div>
+        <div class="line"><div class="tx"><b>Wacht voordat de app <span class="zn">KINK</span> verlaat</b><small>In seconden, bij reclame, nieuws of Must skip. Zodat je het eind van een nummer niet mist. Radio 2 heeft een eigen wachttijd.</small></div><input class="numin" id="delay" type="number" min="0" max="60" inputmode="numeric"></div>
+        <div class="line"><div class="tx"><b>Zachte overgang</b><small>In seconden: <span class="zn">KINK</span> fadet weg en weer op bij een wissel. 0 is uit.</small></div><input class="numin" id="fade" type="number" min="0" max="3" step="0.5" inputmode="decimal"></div>
       </div>
     </div>
     <div class="pane" id="paneArt" hidden>
       <div class="grp"><h4><span class="dot" style="background:var(--kink)"></span>Must hear</h4>
-        <div class="sub">Draait KINK een van deze artiesten, dan gaat de app terug naar KINK en licht de tegel op.</div>
+        <div class="sub">Draait <span class="zn">KINK</span> een van deze artiesten, dan gaat de app terug naar <span class="zn">KINK</span> en licht de tegel op.</div>
         <div class="lbl">MIJN LIJST</div><div class="chips2" id="hearChips"></div>
         <div class="addrow2"><input id="newHear" placeholder="Artiest toevoegen" autocomplete="off"><button class="btn" id="addHear">Toevoegen</button></div>
       </div>
       <div class="grp"><h4><span class="dot" style="background:var(--hot)"></span>Must skip</h4>
-        <div class="sub">Draait KINK een van deze artiesten, dan direct naar Spotify. Bij het volgende nummer terug.</div>
+        <div class="sub">Draait <span class="zn">KINK</span> een van deze artiesten, dan direct naar Spotify. Bij het volgende nummer terug.</div>
         <div class="lbl">MIJN LIJST</div><div class="chips2" id="skipChips"></div>
         <div class="addrow2"><input id="newSkip" placeholder="Artiest toevoegen" autocomplete="off"><button class="btn" id="addSkip">Toevoegen</button></div>
       </div>
-      <p style="padding:0 4px">Tip: met het hartje op de KINK-tegel zet je een artiest met één tik in Must hear.</p>
+      <p style="padding:0 4px">Tip: met het hartje op de zendertegel zet je een artiest met één tik in Must hear.</p>
     </div>
     <div class="pane" id="paneSp" hidden>
       <div class="grp"><h4>Account</h4>
@@ -110,7 +111,7 @@
       </div>
       <div class="grp"><h4>Afspelen</h4>
         <div class="line"><div class="tx"><b>Altijd op shuffle</b><small>Je playlist start op een willekeurig nummer en blijft shuffelen.</small></div><button class="sw" role="switch" id="swShuffle" aria-label="Altijd op shuffle"></button></div>
-        <div class="line"><div class="tx"><b>Spotify wakker houden</b><small>Een gepauzeerde Spotify valt na ongeveer 10 minuten in slaap. De app laat hem elke 9 minuten heel kort spelen, zodat hij klaarstaat. Je hoort Spotify even en KINK hapert kort.</small></div><button class="sw" role="switch" id="swKeep" aria-label="Spotify wakker houden"></button></div>
+        <div class="line"><div class="tx"><b>Spotify wakker houden</b><small>Een gepauzeerde Spotify valt na ongeveer 10 minuten in slaap. De app laat hem elke 9 minuten heel kort spelen, zodat hij klaarstaat. Je hoort Spotify even en <span class="zn">KINK</span> hapert kort.</small></div><button class="sw" role="switch" id="swKeep" aria-label="Spotify wakker houden"></button></div>
       </div>
       <div class="grp"><details id="adv"><summary>Geavanceerd</summary><div class="inner">
         <h5>Afspelen op</h5>
@@ -154,12 +155,12 @@
 
 <div class="modal" id="plModal"><div class="modalbox">
   <h2>Playlist</h2>
-  <div class="tabs"><button class="on" id="tabPlay">Afspelen</button><button id="tabMiss">Gemist op KINK</button></div>
-  <div id="paneMiss" hidden>
-    <p>De laatste nummers op KINK. Tik op het icoon om er een toe te voegen aan KINK Catch.</p>
+  <div class="tabs"><button class="on" id="tabMiss">Gemist op KINK</button><button id="tabPlay">Spotify playlist</button></div>
+  <div id="paneMiss">
+    <p id="missInfo"></p>
     <div id="missList"></div>
   </div>
-  <div id="panePlay">
+  <div id="panePlay" hidden>
     <button class="btn primary bigbtn" id="pastePl">Plak gekopieerde Spotify-link</button>
     <p>Tip: in de Spotify-app kun je ook bij een playlist op Delen tikken en KINK Switch kiezen (als de app op je startscherm staat).</p>
     <div id="plList"></div>

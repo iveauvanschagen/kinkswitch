@@ -1,8 +1,19 @@
 // De banner bovenaan: muziek, reclame of Must skip, met teller.
 import { S } from '../state.js';
 import { $, radio } from '../dom.js';
+import { top2000, zender } from '../kink/channel.js';
 import { metaFresh } from '../kink/meta.js';
+import { npoHistory } from '../kink/npo.js';
+import { lastPlace, songAt } from '../kink/top2000.js';
 import { fmt } from '../util.js';
+
+// Tijdens de Top 2000: het volgende nummer alvast in de banner
+function straks() {
+  if (!top2000()) return '';
+  const cur = S.kinkNow?.pos ? S.kinkNow : lastPlace(npoHistory());
+  const s = cur && songAt(cur.pos - 1);
+  return s ? 'Straks #' + s.pos + ': ' + s.artist + ' - ' + s.title : '';
+}
 
 export function renderAd(now) {
   let cls = '',
@@ -15,7 +26,7 @@ export function renderAd(now) {
   if (skipping && S.skipInfo.song) {
     cls = 'away';
     title = 'Nummer overgeslagen';
-    label = 'Terug zodra KINK een ander nummer draait';
+    label = 'Terug zodra ' + zender() + ' een ander nummer draait';
     count = fmt((now - S.autoAway) / 1000);
   } else if (skipping) {
     cls = 'away skip';
@@ -25,7 +36,7 @@ export function renderAd(now) {
   } else if (S.autoAway) {
     cls = 'away';
     title = 'Reclame overgeslagen';
-    label = 'Terug zodra KINK muziek draait';
+    label = 'Terug zodra ' + zender() + ' muziek draait';
     count = fmt((now - S.autoAway) / 1000);
   } else if (fresh && S.kinkNow.isBreak) {
     cls = 'now';
@@ -34,15 +45,15 @@ export function renderAd(now) {
       ? 'Automatisch wisselen staat uit'
       : S.mode === 'kink' && !radio.paused
         ? 'Wisselt zo naar Spotify'
-        : 'Wisselt alleen als KINK speelt';
+        : 'Wisselt alleen als ' + zender() + ' speelt';
     count = fmt((now - S.kinkNow.breakStart) / 1000);
   } else if (fresh) {
-    title = S.mode === 'spotify' ? 'Spotify speelt' : 'Muziek op KINK';
-    label = S.auto ? 'Reclame of nieuws? Dan naar Spotify' : 'Automatisch wisselen staat uit';
+    title = S.mode === 'spotify' ? 'Spotify speelt' : top2000() ? 'Top 2000' : 'Muziek op ' + zender();
+    label = straks() || (S.auto ? 'Reclame of nieuws? Dan naar Spotify' : 'Automatisch wisselen staat uit');
   } else {
     cls = 'soon';
-    title = 'Geen gegevens van KINK';
-    label = 'Automatisch wisselen wacht op KINK';
+    title = 'Geen gegevens van ' + zender();
+    label = 'Automatisch wisselen wacht op ' + zender();
   }
   $('banner').className = 'banner ' + cls;
   // Snelheid aan: vaste hoogte houden (anders verspringt de banner bij elke update)

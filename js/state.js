@@ -91,6 +91,8 @@ export const S = {
 
   // KINK Catch en Gemist op KINK
   missItems: [],
+  // De Top 2000 (plek 1 eerst), geladen zodra je Radio 2 kiest
+  topList: null,
 
   // Kleine timers voor meldingen
   savedTimer: null,

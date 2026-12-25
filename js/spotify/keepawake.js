@@ -1,6 +1,7 @@
 // Spotify wakker houden. Een gepauzeerde Spotify meldt zich na ongeveer 10 minuten af
 // (gemeten in het lab: 11 minuten). Daarom laat de app hem elke 9 minuten zo kort mogelijk spelen.
 import { S } from '../state.js';
+import { zender } from '../kink/channel.js';
 import { IS_PHONE, KEEP_EVERY } from '../config.js';
 import { radio } from '../dom.js';
 import { LOG } from '../log.js';
@@ -97,18 +98,18 @@ export async function keepAwakeSpotify(test) {
     }
     const played = Date.now() - t0;
     await sleep(400);
-    let back = 'KINK speelde niet';
+    let back = zender() + ' speelde niet';
     if (kinkWas) {
       if (radio.paused) {
         const t1 = Date.now();
         try {
           radio.load();
           await radio.play();
-          back = 'KINK was even stil, weer aan na ' + (Date.now() - t1) + ' ms';
+          back = zender() + ' was even stil, weer aan na ' + (Date.now() - t1) + ' ms';
         } catch (e) {
-          back = 'KINK start niet weer';
+          back = zender() + ' start niet weer';
         }
-      } else back = 'KINK bleef spelen';
+      } else back = zender() + ' bleef spelen';
     }
     LOG(
       'keep',

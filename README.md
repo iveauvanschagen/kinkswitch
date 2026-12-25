@@ -42,10 +42,10 @@ Tip: the app can only control a Spotify player that is running. If a switch fail
 - **Live now playing.** Artist big, song title below, on both tiles. Also shown in the page title and the Android media notification.
 - **Must hear.** Tap the heart on any tile to save the artist playing right now. When KINK plays them, the tile lights up and the app takes you back.
 - **KINK Catch.** Tap the add icon on the KINK tile and the song lands in your private KINK Catch playlist on Spotify (created for you the first time). Changed your mind? Undo right from the confirmation.
-- **Missed on KINK.** Heard something great while driving? Open Playlist, switch to "Gemist op KINK" and add any of the last 10 songs KINK played (the app looks back 50 items, so ads and talk don't push songs out).
+- **Missed on KINK.** Heard something great while driving? Tap Playlist: "Gemist op KINK" opens first. Add any of the last 10 songs KINK played (the app looks back 50 items, so ads and talk don't push songs out).
 - **Must skip.** Bands you'd rather not hear. KINK plays one, you're on Spotify instantly and back for the next song. The banner celebrates with a rotating pun (Born Skippy, Skipperdeflip and friends) and reminds you your ears are safe.
 - **Don't be silly.** The panic button. One tap and Wodan Boys - Don't be Silly blasts through Spotify.
-- **Playlist picker.** KINK Catch pinned on top, then your own playlists with covers, a paste button for any link or share directly from Spotify.
+- **Playlist picker.** On the second tab, Spotify playlist: KINK Catch pinned on top, then your own playlists with covers, a paste button for any link or share directly from Spotify.
 - **Smart Spotify resume.** Switching back to Spotify continues your playlist where you left it.
 - **Always shuffle.** Your playlist starts on shuffle at a random song, every time. Turn it off in settings if you like order.
 - **Spotify stays awake.** A paused Spotify on a phone drops off after about 10 minutes, and then no app can control it. KINK Switch plays it for a split second every 9 minutes so it's always ready (you hear a tiny blip and KINK skips a beat). On by default on phones, off on computers. The tile shows a green edge when Spotify is ready.
@@ -55,7 +55,9 @@ Tip: the app can only control a Spotify player that is running. If a switch fail
 - **Release year.** The KINK tile shows the year a song first came out (via MusicBrainz, so 1991 for Pearl Jam - Black, not the year of a remaster). Gemist op KINK shows it next to the song title. The app remembers the last 1000 songs. Turn it off in settings (Algemeen, Jaartal tonen).
 - **Stream guard.** Does the KINK stream drop or freeze (bad mobile signal)? The app reconnects by itself, unless you paused KINK or switched to Spotify.
 - **Smooth switch.** KINK fades out and back in when the app switches (1 second by default, set it or turn it off in settings).
-- **KINK channels.** Pick KINK, KINK DNA or KINK Distortion in settings (Zender). KINK Distortion shares no song info, so there the app does not switch automatically.
+- **NPO Radio 2.** Pick NPO Radio 2 in settings (Zender) and the app turns red and white, plays Radio 2 and reads its live song info. Must hear, Must skip, KINK Catch and skipping a song all work the same.
+- **Top 2000.** During the Top 2000 on Radio 2, the tile shows the chart position instead of the year and the banner shows the next song. Tap Playlist for "Top 2000 planning": the next 10 songs with an estimated time, then the previous 10.
+- **Channels.** Pick KINK, KINK DNA, KINK Distortion or NPO Radio 2 in settings (Zender). KINK Distortion shares no song info, so there the app does not switch automatically.
 - **Status line with attitude.** The line at the bottom rotates through short, cheeky messages ("1+1 gratis?? Nope, jij verdient muziek!").
 - **Skip one song.** Not feeling the song on KINK? Tap Volgende (or next on your steering wheel). The app plays Spotify and goes back to KINK as soon as KINK plays something else. On Spotify, Volgende simply plays the next song.
 - **Speed.** Optional: your speed in km/h in the banner, like Google Maps (Algemeen, Snelheid tonen). Uses GPS while the app is on screen. No signal, like in a tunnel? It shows "--" until GPS is back. Is location off on your phone, or no GPS at all for 2 minutes? The app turns the setting off by itself and tells you why.
@@ -77,6 +79,7 @@ Open the gear, tab Algemeen, and tap **Open** next to "Diagnose en log" (or add 
 - **Install, don't just add a shortcut.** The installed app gets its own window and is the only way to share playlists from Spotify. Use one copy on your phone and close old KINK Switch tabs in Chrome.
 - **Data use.** The app itself uses about 1 to 2 MB per hour. The KINK stream is roughly 86 MB per hour; Spotify depends on your quality setting.
 - **Stream delay.** Before leaving KINK (ads, news or a Must skip artist) the app waits 20 seconds, because the stream you hear runs behind KINK's data. That way you don't lose the end of a song. Coming back to KINK, for music or a Must hear artist, happens instantly. You can tune this in settings.
+- **Radio 2 is different.** NPO marks no ads or news. The app assumes a break when no new song starts within 45 seconds around the hour and half hour, so it can be wrong when the DJ talks for long. Radio 2 has its own waiting time (30 seconds by default) and the app returns 20 seconds after a song starts, because the stream runs further behind.
 
 ## Under the hood
 
@@ -84,12 +87,13 @@ Plain HTML, CSS and modern JavaScript modules. No framework, no build step and n
 
 ```
 index.html        markup only
-css/              base, home screen and panels
+css/              base, home screen, panels and the Radio 2 look
+data/             the official Top 2000 list (2026)
 js/main.js        start-up: wire up buttons and start the clock
 js/config.js      all fixed values (timings, URLs, puns) in one place
 js/state.js       everything that changes while the app runs
 js/switcher.js    every switch decision: ads, Must skip, Must hear, back to KINK
-js/kink/          KINK now playing, break detection and the stream
+js/kink/          channels, now playing (KINK and Radio 2), Top 2000, break detection and the stream
 js/spotify/       login, API calls, playback, keep awake and reachability
 js/ui/            tiles, banner, settings, playlist picker, diagnose and the tour
 sw.js             offline cache; bump CACHE together with APP_VERSION in config.js
@@ -99,4 +103,4 @@ Releases are tagged on GitHub (`v1.0.0`, `v1.1.0`, ...); the version shows in Di
 
 ## Credits
 
-Logo and wordmark set in Archivo Black (SIL Open Font License), included as `archivo-black.woff2`. Not affiliated with KINK or Spotify.
+Logo and wordmark set in Archivo Black (SIL Open Font License), included as `archivo-black.woff2`. Not affiliated with KINK, NPO or Spotify.

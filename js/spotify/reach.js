@@ -1,5 +1,6 @@
 // Is Spotify bereikbaar? Waarschuwing in de Spotify-tegel, en een gemiste wissel alsnog doen.
 import { S } from '../state.js';
+import { zender } from '../kink/channel.js';
 import { IS_PHONE, KEEP_EVERY } from '../config.js';
 import { keepOn } from './keepawake.js';
 import { $ } from '../dom.js';
@@ -114,8 +115,8 @@ export async function retryPending() {
     LOG('switch', 'info', 'Spotify is terug, overgeslagen nummer speelt nog: naar Spotify');
     return skipSong();
   }
-  LOG('switch', 'info', 'Spotify is terug, reden voor de wissel is voorbij: KINK blijft');
-  msg('Spotify is er weer. KINK speelt gewoon door.');
+  LOG('switch', 'info', 'Spotify is terug, reden voor de wissel is voorbij: ' + zender() + ' blijft');
+  msg('Spotify is er weer. ' + zender() + ' speelt gewoon door.');
 }
 
 // Na een tik: 60 seconden lang elke 3 seconden kijken of Spotify er al is

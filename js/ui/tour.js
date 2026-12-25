@@ -1,6 +1,7 @@
 // Rondleiding: legt stap voor stap uit wat alles op het scherm doet.
 // Start vanzelf de eerste keer (na een welkomstkaart) en opnieuw via Instellingen. Sluiten kan altijd.
 import { $ } from '../dom.js';
+import { zender } from '../kink/channel.js';
 import { LOG } from '../log.js';
 import { ls } from '../store.js';
 
@@ -8,29 +9,29 @@ import { ls } from '../store.js';
 const STEPS = [
   {
     title: 'Welkom bij KINK Switch',
-    text: 'KINK zonder reclame, en Spotify als KINK even niks voor je heeft. Deze rondleiding laat in een minuutje alles zien.',
+    text: '{zender} zonder reclame, en Spotify als {zender} even niks voor je heeft. Deze rondleiding laat in een minuutje alles zien.',
   },
   {
     sel: '#kinkMode',
-    title: 'KINK live',
-    text: 'Tik op de tegel om KINK te luisteren. Je ziet altijd wat er nu speelt.',
+    title: '{zender} live',
+    text: 'Tik op de tegel om {zender} te luisteren. Je ziet altijd wat er nu speelt.',
   },
   {
     sel: '#kinkFav',
     alt: '#kinkMode',
     title: 'Must hear',
-    text: 'Tik op het hartje bij een band die je nooit wil missen. Draait KINK ze, dan gaat de app terug naar KINK. In Instellingen bij Artiesten zie en bewerk je je Must hear en Must skip.',
+    text: 'Tik op het hartje bij een band die je nooit wil missen. Draait {zender} ze, dan gaat de app terug naar {zender}. In Instellingen bij Artiesten zie en bewerk je je Must hear en Must skip.',
   },
   {
     sel: '#kinkAdd',
     alt: '#kinkMode',
     title: 'KINK Catch',
-    text: 'Goed nummer op KINK? Tik hier en het komt in je eigen KINK Catch-playlist op Spotify.',
+    text: 'Goed nummer op {zender}? Tik hier en het komt in je eigen KINK Catch-playlist op Spotify.',
   },
   {
     sel: '#banner',
     title: 'Reclame? Weg ermee',
-    text: 'Begint er reclame of nieuws, dan gaat de app vanzelf naar Spotify en daarna weer terug naar KINK. Draait KINK een Must skip-band, dan sla je die ook over.',
+    text: 'Begint er reclame of nieuws, dan gaat de app vanzelf naar Spotify en daarna weer terug naar {zender}. Draait {zender} een Must skip-band, dan sla je die ook over.',
   },
   {
     sel: '#spotifyMode',
@@ -40,12 +41,12 @@ const STEPS = [
   {
     sel: '.controls',
     title: 'Bediening',
-    text: 'Afspelen of pauzeren en Volgende. Volgende op KINK slaat alleen het huidige nummer over: de app gaat even naar Spotify en komt terug zodra KINK iets anders draait. Werkt ook met de knop op je stuur. Automatisch wisselen zet je aan of uit in Instellingen.',
+    text: 'Afspelen of pauzeren en Volgende. Volgende op {zender} slaat alleen het huidige nummer over: de app gaat even naar Spotify en komt terug zodra {zender} iets anders draait. Werkt ook met de knop op je stuur. Automatisch wisselen zet je aan of uit in Instellingen.',
   },
   {
     sel: '#plBtn',
     title: 'Playlist',
-    text: 'Kies welke Spotify-playlist speelt. Onder Gemist op KINK zie je de laatste nummers van KINK en zet je ze in KINK Catch.',
+    text: 'De eerste tab toont de laatste nummers van {zender} (tijdens de Top 2000 wat er straks komt). Zet ze met één tik in KINK Catch. Op de tweede tab kies je welke Spotify-playlist speelt.',
   },
   {
     sel: '#silly',
@@ -67,7 +68,7 @@ const STEPS = [
 const SPOT_TIP = {
   sel: '#spotifyMode',
   title: 'Spotify is even weg',
-  text: 'Spotify is in slaap gevallen, KINK speelt gewoon door. Tik op de Spotify-tegel: de app opent Spotify. Laat Spotify zo\'n 5 seconden openstaan en ga dan terug naar KINK Switch. Dan kan de app hem weer besturen.',
+  text: 'Spotify is in slaap gevallen, {zender} speelt gewoon door. Tik op de Spotify-tegel: de app opent Spotify. Laat Spotify zo\'n 5 seconden openstaan en ga dan terug naar KINK Switch. Dan kan de app hem weer besturen.',
 };
 
 let steps = STEPS;
@@ -104,8 +105,8 @@ function render() {
     '<button class="tb tp" data-a="next">' +
     (single ? 'Begrepen' : first ? 'Starten' : last ? 'Klaar' : 'Volgende') +
     '</button></div></div>';
-  box.querySelector('h3').textContent = s.title;
-  box.querySelector('p').textContent = s.text;
+  box.querySelector('h3').textContent = s.title.replaceAll('{zender}', zender());
+  box.querySelector('p').textContent = s.text.replaceAll('{zender}', zender());
   box.querySelector('.tx').onclick = () => endTour('gesloten');
   box.querySelectorAll('.tb').forEach(b => {
     b.onclick = () => {

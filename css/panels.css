@@ -42,7 +42,7 @@
 }
 .modalbox input {
   width: 100%;
-  background: #0b0d10;
+  background: var(--inset);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -70,7 +70,7 @@
   min-height: 48px;
   padding: 0 16px;
   border-radius: 8px;
-  background: #22262e;
+  background: var(--raise);
   font-weight: 800;
   font-size: 14px;
 }
@@ -93,7 +93,7 @@
   text-align: left;
   padding: 8px;
   border-radius: 10px;
-  background: #0b0d10;
+  background: var(--inset);
   border: 1px solid var(--line);
   margin-top: 8px;
   min-height: 72px;
@@ -104,7 +104,7 @@
   height: 56px;
   border-radius: 10px;
   object-fit: cover;
-  background: #22262e;
+  background: var(--raise);
 }
 .pl b {
   display: block;
@@ -148,7 +148,7 @@ summary {
 .warn {
   border: 1px solid var(--warn);
   background: #2a2109;
-  color: #ffd789;
+  color: var(--warntext);
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 14px;
@@ -165,7 +165,7 @@ summary {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 8px;
-  background: #22262e;
+  background: var(--raise);
   border: 1px solid var(--line);
   font-weight: 800;
   font-size: 15px;
@@ -202,7 +202,7 @@ summary {
   display: flex;
   gap: 8px;
   align-items: center;
-  color: #ffd789;
+  color: var(--warntext);
   font-size: 13px;
   font-weight: 700;
   margin: 6px 0 12px;
@@ -218,7 +218,7 @@ summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  background: #0b0d10;
+  background: var(--inset);
   padding: 4px;
   border-radius: 10px;
 }
@@ -231,7 +231,7 @@ summary {
   color: var(--muted);
 }
 .seg button.on {
-  background: #262a33;
+  background: var(--raise2);
   color: var(--text);
 }
 .set .sbody {
@@ -243,8 +243,8 @@ summary {
   display: none;
 }
 .grp {
-  background: #0b0d10;
-  border: 1px solid #23272f;
+  background: var(--inset);
+  border: 1px solid var(--edge);
   border-radius: 12px;
   margin-bottom: 14px;
   overflow: hidden;
@@ -273,7 +273,7 @@ summary {
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-top: 1px solid #1d2128;
+  border-top: 1px solid var(--edge2);
 }
 .line .tx {
   flex: 1;
@@ -294,7 +294,7 @@ summary {
   width: 52px;
   height: 32px;
   border-radius: 99px;
-  background: #2c313b;
+  background: var(--swoff);
   position: relative;
   flex: none;
   border: 0;
@@ -333,8 +333,8 @@ summary {
   min-height: 42px;
   padding: 0 14px;
   border-radius: 8px;
-  background: #1b1f27;
-  border: 1px solid #2a2e37;
+  background: var(--raise3);
+  border: 1px solid var(--edge);
   font-weight: 800;
   font-size: 14px;
   display: flex;
@@ -444,7 +444,7 @@ summary {
   width: 100%;
   text-align: left;
   padding: 12px 16px;
-  border-top: 1px solid #1d2128;
+  border-top: 1px solid var(--edge2);
   background: transparent;
   font-size: 15px;
 }
@@ -499,8 +499,8 @@ summary {
   gap: 4px;
 }
 .dsum div {
-  background: #0b0d10;
-  border: 1px solid #23272f;
+  background: var(--inset);
+  border: 1px solid var(--edge);
   border-radius: 8px;
   padding: 5px 8px;
   font-size: 12px;
@@ -537,7 +537,7 @@ summary {
 .dfil {
   display: flex;
   gap: 4px;
-  background: #0b0d10;
+  background: var(--inset);
   padding: 4px;
   border-radius: 10px;
 }
@@ -551,7 +551,7 @@ summary {
   color: var(--muted);
 }
 .dfil button.on {
-  background: #262a33;
+  background: var(--raise2);
   color: var(--text);
 }
 .dlog {
@@ -559,7 +559,7 @@ summary {
   min-height: 200px;
   overflow: auto;
   background: #07080a;
-  border: 1px solid #23272f;
+  border: 1px solid var(--edge);
   border-radius: 8px;
   padding: 8px;
   font:
@@ -591,7 +591,7 @@ summary {
 }
 .set .sfoot {
   padding: 12px 20px 18px;
-  border-top: 1px solid #1d2128;
+  border-top: 1px solid var(--edge2);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -610,7 +610,7 @@ summary {
   min-height: 50px;
   padding: 0 28px;
   border-radius: 10px;
-  background: #262a33;
+  background: var(--raise2);
   font-weight: 900;
   font-size: 16px;
 }
@@ -686,7 +686,7 @@ summary {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #22262e;
+  background: var(--raise);
   color: var(--text);
 }
 #tour .tx svg {
@@ -721,7 +721,7 @@ summary {
   border-radius: 10px;
   font-weight: 850;
   font-size: 15px;
-  background: #22262e;
+  background: var(--raise);
   color: var(--text);
 }
 #tour .tb.tp {
@@ -733,7 +733,7 @@ summary {
   min-height: 48px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #0b0d10;
+  background: var(--inset);
   color: var(--text);
   font: inherit;
   padding: 0 10px;

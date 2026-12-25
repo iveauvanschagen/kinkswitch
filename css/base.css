@@ -19,6 +19,15 @@
   --spot-ink: #04130a;
   --warn: #ffb020;
   --hot: #ff5a4e;
+  /* Vlakken in vensters en knoppen */
+  --inset: #0b0d10;
+  --raise: #22262e;
+  --raise2: #262a33;
+  --raise3: #1b1f27;
+  --edge: #23272f;
+  --edge2: #1d2128;
+  --swoff: #2c313b;
+  --warntext: #ffd789;
   --r: 14px;
 }
 * {

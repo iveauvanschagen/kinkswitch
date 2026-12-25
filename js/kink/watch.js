@@ -5,7 +5,7 @@
 import { S } from '../state.js';
 import { radio } from '../dom.js';
 import { LOG } from '../log.js';
-import { applyChannel } from './channel.js';
+import { applyChannel, zender } from './channel.js';
 
 const WAITS = [2000, 5000, 10000, 20000, 20000, 20000];
 let tries = 0;
@@ -30,12 +30,12 @@ function shouldPlay() {
 function reconnect(why) {
   if (timer || !shouldPlay()) return;
   if (tries >= WAITS.length) {
-    if (tries === WAITS.length) LOG('kink', 'err', 'KINK opnieuw verbinden lukt niet, gestopt. Tik op KINK.');
+    if (tries === WAITS.length) LOG('kink', 'err', zender() + ' opnieuw verbinden lukt niet, gestopt. Tik op ' + zender() + '.');
     tries++;
     return;
   }
   const wait = WAITS[tries++];
-  LOG('kink', 'warn', 'KINK haperde (' + why + '), opnieuw verbinden over ' + wait / 1000 + ' s');
+  LOG('kink', 'warn', zender() + ' haperde (' + why + '), opnieuw verbinden over ' + wait / 1000 + ' s');
   timer = setTimeout(async () => {
     timer = null;
     if (!shouldPlay()) return;
@@ -43,7 +43,7 @@ function reconnect(why) {
       applyChannel();
       radio.load();
       await radio.play();
-      LOG('kink', 'ok', 'KINK opnieuw verbonden');
+      LOG('kink', 'ok', zender() + ' opnieuw verbonden');
       tries = 0;
       stuckSince = 0;
     } catch (e) {

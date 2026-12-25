@@ -9,11 +9,11 @@ import { spDevices } from '../spotify/player.js';
 import { ls } from '../store.js';
 import { delayMs, setAway, tick } from '../switcher.js';
 import { msg, saved, setSw } from './status.js';
-import { renderAuto, renderFavBtns, showKink } from './tiles.js';
+import { renderAuto, renderFavBtns, renderSpIssue, showKink, updateMediaInfo } from './tiles.js';
 import { norm } from '../util.js';
 import { keepAwake } from '../wakelock.js';
 import { setSpeed, speedOn } from '../speed.js';
-import { CHANNELS, applyChannel, channel, channelKey } from '../kink/channel.js';
+import { CHANNELS, applyChannel, channel, channelKey, waitKey } from '../kink/channel.js';
 import { fadeSec } from '../kink/fade.js';
 import { yearOn } from '../kink/year.js';
 import { showYear } from './tiles.js';
@@ -299,13 +299,17 @@ export function bindSettings() {
     saved(v ? 'zachte overgang ' + String(v).replace('.', ',') + ' seconde' + (v === 1 ? '' : 'n') : 'zachte overgang uit');
   };
 
-  // Andere zender: nieuwe stream en nieuwe nummerinfo. Speelde KINK, dan meteen de nieuwe zender.
+  // Andere zender: nieuwe stream en nieuwe nummerinfo. Speelde de radio, dan meteen de nieuwe zender.
   $('channel').onchange = () => {
     const k = CHANNELS[$('channel').value] ? $('channel').value : 'kink';
     ls('ks_channel', k);
     S.kinkNow = null;
     S.lastKinkData = '';
+    S.lastKinkSong = '';
+    S.lastFavKey = '';
+    S.missItems = [];
     S.blockAds = null;
+    S.metaFails = 0;
     S.nextMetaAt = 0;
     const was = S.mode === 'kink' && !radio.paused;
     applyChannel();
@@ -313,16 +317,21 @@ export function bindSettings() {
       radio.load();
       radio.play().catch(() => {});
     }
-    showKink();
-    $('kinkArtist').textContent = channel().name;
+    showYear('', '');
+    $('kinkMode').classList.remove('fav');
+    $('kinkArtist').textContent = 'Live radio';
     $('kinkSong').textContent = '';
+    renderFavBtns();
+    updateMediaInfo();
+    if (S.spIssue) renderSpIssue();
+    $('delay').value = delayMs() / 1000;
     saved('zender ' + channel().name);
   };
 
   $('delay').onchange = () => {
     const v = Math.max(0, Math.min(60, Math.round(Number($('delay').value) || 0)));
     $('delay').value = v;
-    ls('ks_delay2', String(v));
+    ls(waitKey(), String(v));
     saved('vertraging ' + v + ' seconden');
   };
 

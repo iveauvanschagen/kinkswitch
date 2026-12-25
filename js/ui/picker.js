@@ -44,10 +44,12 @@ export async function setFromLink(text) {
   return true;
 }
 
-export async function openPicker() {
+// Opent op Gemist of de Top 2000 planning; op de Spotify-tab als er nog een playlist gekozen moet worden
+export async function openPicker(tab) {
   $('plModal').classList.add('show');
   $('toast').hidden = true;
-  showTab('play');
+  showTab(tab === 'play' ? 'play' : 'miss');
+  document.querySelector('#plModal .modalbox').scrollTop = 0;
   const box = $('plList');
   if (!hasLogin()) {
     box.innerHTML = '<p>Koppel eerst Spotify via het tandwiel.</p>';
@@ -154,7 +156,7 @@ export function bindPicker() {
 
   $('tabMiss').onclick = () => showTab('miss');
 
-  $('plBtn').onclick = openPicker;
+  $('plBtn').onclick = () => openPicker();
 
   $('closePl').onclick = () => $('plModal').classList.remove('show');
 

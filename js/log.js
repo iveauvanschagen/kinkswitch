@@ -2,6 +2,7 @@
 import { S } from './state.js';
 import { APP_VERSION, IS_PHONE } from './config.js';
 import { hasLogin } from './spotify/auth.js';
+import { channel } from './kink/channel.js';
 import { ls } from './store.js';
 import { delayMs } from './switcher.js';
 import { renderLog } from './ui/diagnose.js';
@@ -36,7 +37,7 @@ export function fmtT(t) {
 // Duidelijke namen in de log. Intern blijven de korte codes, zodat oude logs ook goed tonen.
 export const CAT_NAME = {
   app: 'APP',
-  kink: 'KINK',
+  kink: 'ZENDER',
   switch: 'WISSEL',
   silly: 'WISSEL',
   spotify: 'SPOTIFY',
@@ -68,6 +69,7 @@ export function logLine(e) {
 export function logExport() {
   const head = [
     'KINK Switch diagnose',
+    'Zender: ' + channel().name,
     'Versie: ' + APP_VERSION,
     'Tijd: ' + new Date().toLocaleString('nl-NL'),
     'Apparaat: ' + (IS_PHONE ? 'telefoon' : 'computer') + ', ' + navigator.userAgent,
