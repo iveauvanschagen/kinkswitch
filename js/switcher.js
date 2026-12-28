@@ -6,7 +6,7 @@ import { SKIP_EARS, SKIP_PUNS } from './config.js';
 import { $, radio } from './dom.js';
 import { channel, top2000, waitKey, zender } from './kink/channel.js';
 import { metaDue, metaFresh } from './kink/meta.js';
-import { NPO_LAG_MS, ended, expected } from './kink/npo.js';
+import { NPO_LAG_MS, ended, expected, overdue } from './kink/npo.js';
 import { startKink } from './kink/radio.js';
 import { songAt } from './kink/top2000.js';
 import { watchKink } from './kink/watch.js';
@@ -32,6 +32,7 @@ export function delayMs() {
 
 export function setAway(v) {
   S.autoAway = v;
+  S.tapAt = 0;
   ls('ks_autoAway', v ? String(v) : null);
   if (!v) {
     setSkipInfo(null);
@@ -105,6 +106,15 @@ export async function autoToKink(why) {
   S.busy = false;
 }
 
+// Hoor je nu een Must skip op de radio? Bij de Top 2000 ook als NPO dat nummer nog niet heeft doorgegeven.
+function skipPlaying(now) {
+  const k = S.kinkNow;
+  if (!metaFresh(now) || k.isBreak || !k.title) return false;
+  if (!overdue(k, now)) return isBanned(k.artist);
+  const next = top2000() && k.pos ? songAt(k.pos - 1) : null;
+  return !!next && isBanned(next.artist);
+}
+
 export function tick() {
   const now = Date.now();
   metaDue();
@@ -134,6 +144,20 @@ export function tick() {
   if (!S.busy) {
     const fresh = metaFresh(now),
       d = delayMs();
+    // Zelf op Spotify getikt tijdens reclame of nieuws: na het blok gewoon terug naar de radio
+    if (
+      S.tapAt &&
+      !S.autoAway &&
+      !S.goBusy &&
+      S.auto &&
+      S.mode === 'spotify' &&
+      fresh &&
+      S.kinkNow.isBreak &&
+      S.tapAt >= S.kinkNow.breakStart
+    ) {
+      LOG('switch', 'info', 'Zelf naar Spotify tijdens reclame/nieuws: straks terug naar ' + zender());
+      setAway(now);
+    }
     if (S.autoAway) {
       if (S.mode !== 'spotify') setAway(0);
       else if (
@@ -149,8 +173,12 @@ export function tick() {
         autoToKink(
           'Weer muziek op ' + zender() + ': ' + (S.kinkNow.artist ? S.kinkNow.artist + ' - ' : '') + S.kinkNow.title
         );
-      else if (now - S.autoAway > channel().maxAway * 60000)
-        autoToKink('na ' + channel().maxAway + ' minuten');
+      else if (
+        // Vangnet. Speelt er een Must skip, dan wachten tot die voorbij is (nooit langer dan twee keer zo lang).
+        now - S.autoAway > channel().maxAway * 60000 &&
+        (!skipPlaying(now) || now - S.autoAway > channel().maxAway * 120000)
+      )
+        autoToKink('na ' + Math.round((now - S.autoAway) / 60000) + ' minuten');
     } else if (
       S.auto &&
       S.mode === 'kink' &&
@@ -169,6 +197,7 @@ export function tick() {
       !S.kinkNow.isBreak &&
       S.kinkNow.title &&
       isBanned(S.kinkNow.artist) &&
+      !overdue(S.kinkNow, now) &&
       S.banHandled !== S.kinkNow.artist + S.kinkNow.title &&
       (!S.kinkNow.pos || S.banNext !== S.kinkNow.pos || S.banMissed === S.kinkNow.pos) &&
       now >= S.kinkNow.start + d

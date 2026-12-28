@@ -8,17 +8,21 @@ import { fmt, hhmm } from '../util.js';
 import { AD_WINDOW_MIN, BREAK_MIN_MS } from '../config.js';
 import { channel, channelKey, metaUrl, zender } from './channel.js';
 import { ended, fetchNpo, npoNow } from './npo.js';
+import { inTop2000 } from './top2000.js';
 import { refreshMiss } from '../catch.js';
 
 export function metaFresh(now) {
   return S.kinkNow && now - S.kinkNow.at < 60000;
 }
 
-// Reclame en nieuws zendt KINK alleen uit rond het hele en halve uur (6 minuten ervoor tot 6 minuten erna)
+// Reclame en nieuws zendt KINK alleen uit rond het hele en halve uur (6 minuten ervoor tot 6 minuten erna).
+// Tijdens de Top 2000 op Radio 2 alleen rond het hele uur. Een blok loopt door tot er weer een nummer is.
 export function inAdWindow(ts) {
   const m = new Date(ts).getMinutes();
   const w = AD_WINDOW_MIN;
-  return m >= 60 - w || m <= w || (m >= 30 - w && m <= 30 + w);
+  if (m >= 60 - w || m <= w) return true;
+  if (channel().npo && inTop2000(ts)) return false;
+  return m >= 30 - w && m <= 30 + w;
 }
 
 // Korte omschrijving van wat KINK doorgaf, voor de log bij het begin van een blok

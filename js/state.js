@@ -29,6 +29,8 @@ export const S = {
   auto: ls('ks_auto') !== '0',
   // Moment waarop we wegens reclame of Must skip naar Spotify gingen (0 = niet weg)
   autoAway: Number(ls('ks_autoAway')) || 0,
+  // Moment waarop je zelf op Spotify tikte (0 = niet). Was dat tijdens reclame, dan gaat de app daarna toch terug.
+  tapAt: 0,
   // Starttijd van het reclameblok dat al is afgehandeld, zodat we niet twee keer wisselen
   handledBreak: Number(ls('ks_handledBreak')) || 0,
   // Must skip: het nummer dat al is overgeslagen, en de grap in de banner

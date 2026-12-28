@@ -53,7 +53,7 @@ export async function fetchNpo() {
     }
     out.sort((a, b) => b.start - a.start);
     remember(out);
-    return out;
+    return keepNewest(out);
   } finally {
     clearTimeout(timer);
   }
@@ -66,6 +66,16 @@ export function npoHistory() {
   } catch (e) {
     return [];
   }
+}
+
+// NPO geeft soms even een oudere lijst terug, zonder het nummer dat er al was. Dan blijft het nieuwste nummer gelden.
+function keepNewest(items) {
+  const top = npoHistory()[0],
+    last = items[0];
+  if (!top || !last || top.start <= last.start || top.start > Date.now() + 60000) return items;
+  // Hetzelfde nummer met een aangepaste tijd: dan klopt de nieuwe lijst
+  if (top.title === last.title && top.artist === last.artist) return items;
+  return [top, ...items];
 }
 
 function remember(items) {
@@ -98,6 +108,11 @@ export function ended(k, now) {
 
 // Zo lang na de eindtijd van NPO hoor je het einde van een nummer (gemeten: 17 tot 25 seconden)
 export const NPO_LAG_MS = 25000;
+
+// Is het nummer dat NPO noemt ook op de radio al voorbij? Dan hoor je iets anders, alleen weet NPO dat nog niet.
+export function overdue(k, now) {
+  return !!(channel().npo && k?.dur && now >= k.start + k.dur + NPO_LAG_MS);
+}
 
 // Top 2000: NPO is soms laat, maar de volgorde ligt vast. Is het nummer afgelopen, dan is dit het nummer dat je nu hoort.
 // Niet rond het hele en halve uur: dan kan er ook reclame komen.

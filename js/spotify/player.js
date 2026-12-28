@@ -416,7 +416,11 @@ export async function goSpotify(blijfWeg) {
   if (!hasLogin()) return settings('Sp');
   S.goBusy = true;
   if (away) S.busy = true;
-  else setAway(0); // handmatig gekozen: niet automatisch terug
+  else {
+    // Zelf gekozen tijdens een nummer: op Spotify blijven. Tijdens reclame: tick() zet de terugkeer aan.
+    setAway(0);
+    S.tapAt = Date.now();
+  }
   try {
     msg('Spotify start...');
     await playList();
