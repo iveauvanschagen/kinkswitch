@@ -26,6 +26,7 @@ export const T = {
     'Paniek voorbij. Volume open.',
   ],
   mustHear: 'Volume omhoog! {song}',
+  stay: ['{band} mag het afmaken.', 'Goede keuze. {band} speelt door.'],
   pause: 'Adem in.',
   resume: 'Adem uit.',
   hearAdded: '{band} staat op je Must hear. Vanaf nu nooit meer missen.',

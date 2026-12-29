@@ -55,6 +55,7 @@ Tip: the app can only control a Spotify player that is running. If a switch fail
 - **Auto switch.** Ads or news on KINK? Spotify. Music back? KINK. Hands free. Open the app during a break and tap KINK: you go straight to Spotify. Tap Spotify yourself during a break and the app still brings you back at the first song; tap it during a song and you stay on Spotify.
 - **Live now playing.** Artist big, song title below, on both tiles. Also shown in the page title and the Android media notification.
 - **Must hear.** Tap the heart on any tile to save the artist playing right now. When KINK plays them, the tile lights up and the app takes you back.
+- **Stay for a favourite.** Is Spotify playing a Must hear artist when the radio has music again? The Spotify tile becomes one big button for 5 seconds. Tap it and the song plays to the end before the app goes back; do nothing and you return to the radio. The radio tile stays visible, so you can see what you'd be missing.
 - **KINK Catch.** Tap the add icon on the KINK tile and the song lands in your private KINK Catch playlist on Spotify (created for you the first time). Changed your mind? Undo right from the confirmation.
 - **Missed on KINK.** Heard something great while driving? Tap Playlist: "Gemist op KINK" opens first. Add any of the last 10 songs KINK played (the app looks back 50 items, so ads and talk don't push songs out).
 - **Must skip.** Bands you'd rather not hear. KINK plays one, you're on Spotify instantly and back for the next song. The banner celebrates with a rotating pun (Born Skippy, Skipperdeflip and friends) and reminds you your ears are safe.
@@ -109,6 +110,7 @@ js/main.js        start-up: wire up buttons and start the clock
 js/config.js      all fixed values (timings, URLs, puns) in one place
 js/state.js       everything that changes while the app runs
 js/switcher.js    every switch decision: ads, Must skip, Must hear, back to KINK
+js/stay.js        the choice to finish a favourite song on Spotify
 js/lyrics.js      finds lyrics at LRCLIB and reads the timing
 js/kink/          channels, now playing (KINK and Radio 2), Top 2000, break detection and the stream
 js/spotify/       login, API calls, playback, keep awake and reachability

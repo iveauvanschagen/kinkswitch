@@ -1,4 +1,5 @@
 // De banner bovenaan: muziek, reclame of Must skip, met teller.
+import { stayText } from '../stay.js';
 import { S } from '../state.js';
 import { $, radio } from '../dom.js';
 import { top2000, zender } from '../kink/channel.js';
@@ -23,7 +24,13 @@ export function renderAd(now) {
   const fresh = metaFresh(now);
   // Na de Must skip begint reclame? Dan klopt "Reclame overgeslagen" weer.
   const skipping = S.autoAway && S.skipInfo && !(fresh && S.kinkNow.isBreak);
-  if (skipping && S.skipInfo.song) {
+  const stay = stayText(now);
+  if (stay) {
+    cls = 'away';
+    title = stay.title;
+    label = stay.label;
+    count = stay.ms === null ? '' : fmt(Math.max(0, stay.ms) / 1000);
+  } else if (skipping && S.skipInfo.song) {
     cls = 'away';
     title = 'Nummer overgeslagen';
     label = 'Terug zodra ' + zender() + ' een ander nummer draait';

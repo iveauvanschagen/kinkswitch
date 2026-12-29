@@ -20,9 +20,11 @@ import { bindWatch } from './kink/watch.js';
 import { bindHome, renderAuto, renderSpotIdle, setMode, setPP } from './ui/tiles.js';
 import { keepAwake } from './wakelock.js';
 import { startSpeed } from './speed.js';
+import { bindStay } from './stay.js';
 
 watchErrors();
 bindHome();
+bindStay();
 bindPicker();
 bindSettings();
 bindDiagnose();
@@ -106,6 +108,7 @@ if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
     'kink/year',
     'silly',
     'switcher',
+    'stay',
     'wakelock',
     'speed',
     'kink/meta',

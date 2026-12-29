@@ -12,6 +12,7 @@ import { songAt } from './kink/top2000.js';
 import { watchKink } from './kink/watch.js';
 import { LOG } from './log.js';
 import { aborted } from './spotify/api.js';
+import { ASK_MS, askStay, canAsk, renderStay, stayOver } from './stay.js';
 import { getToken, hasLogin } from './spotify/auth.js';
 import { keepAwakeSpotify, retryKeepPause } from './spotify/keepawake.js';
 import { goSpotify, ownsSpotify, playList } from './spotify/player.js';
@@ -33,6 +34,7 @@ export function delayMs() {
 export function setAway(v) {
   S.autoAway = v;
   S.tapAt = 0;
+  S.stay = null;
   ls('ks_autoAway', v ? String(v) : null);
   if (!v) {
     setSkipInfo(null);
@@ -115,6 +117,44 @@ function skipPlaying(now) {
   return !!next && isBanned(next.artist);
 }
 
+// Is er op de radio weer een nummer waarvoor de app terug wil?
+function radioBack(now) {
+  const k = S.kinkNow;
+  return (
+    metaFresh(now) &&
+    !k.isBreak &&
+    !!k.title &&
+    !ended(k, now) &&
+    !(S.skipPos && k.pos === S.skipPos) &&
+    !isBanned(k.artist) &&
+    k.artist + k.title !== S.skipKey
+  );
+}
+
+function backWhy() {
+  const k = S.kinkNow;
+  return 'Weer muziek op ' + zender() + ': ' + (k.artist ? k.artist + ' - ' : '') + k.title;
+}
+
+// De keuze om bij een favoriet op Spotify te blijven loopt, of je hebt gekozen om te blijven
+function tickStay(now) {
+  const st = S.stay;
+  if (S.mode !== 'spotify') S.stay = null;
+  else if (!st.on) {
+    // Intussen toch reclame of een Must skip op de radio? Dan valt er niets te kiezen.
+    if (!radioBack(now)) S.stay = null;
+    else if (now >= st.until) autoToKink(st.why);
+  } else if (stayOver()) {
+    LOG('switch', 'info', 'Favoriet op Spotify is afgelopen');
+    if (radioBack(now)) autoToKink(backWhy());
+    else {
+      // Reclame of Must skip op de radio: op Spotify blijven tot dat voorbij is
+      S.stay = null;
+      S.autoAway = now;
+    }
+  }
+}
+
 export function tick() {
   const now = Date.now();
   metaDue();
@@ -158,21 +198,13 @@ export function tick() {
       LOG('switch', 'info', 'Zelf naar Spotify tijdens reclame/nieuws: straks terug naar ' + zender());
       setAway(now);
     }
-    if (S.autoAway) {
+    if (S.stay) tickStay(now);
+    else if (S.autoAway) {
+      const backAt = fresh ? S.kinkNow.start + channel().back * 1000 : 0;
       if (S.mode !== 'spotify') setAway(0);
-      else if (
-        fresh &&
-        !S.kinkNow.isBreak &&
-        S.kinkNow.title &&
-        now >= S.kinkNow.start + channel().back * 1000 &&
-        !ended(S.kinkNow, now) &&
-        !(S.skipPos && S.kinkNow.pos === S.skipPos) &&
-        !isBanned(S.kinkNow.artist) &&
-        S.kinkNow.artist + S.kinkNow.title !== S.skipKey
-      )
-        autoToKink(
-          'Weer muziek op ' + zender() + ': ' + (S.kinkNow.artist ? S.kinkNow.artist + ' - ' : '') + S.kinkNow.title
-        );
+      // Favoriet op Spotify: 5 seconden voor het wisselen al vragen, zodat je niets van de radio mist
+      else if (radioBack(now) && now >= backAt - ASK_MS && canAsk()) askStay(now, backWhy());
+      else if (radioBack(now) && now >= backAt) autoToKink(backWhy());
       else if (
         // Vangnet. Speelt er een Must skip, dan wachten tot die voorbij is (nooit langer dan twee keer zo lang).
         now - S.autoAway > channel().maxAway * 60000 &&
@@ -208,6 +240,7 @@ export function tick() {
       if (next) skipAhead(next);
     }
   }
+  renderStay(now);
   renderAd(now);
   watchKink();
   retryKeepPause();
@@ -287,6 +320,9 @@ export function checkFav(artist, key) {
   // Op Spotify en jouw muziek op KINK: terug naar KINK (één keer per nummer)
   if (S.mode === 'spotify' && S.switchedFor !== key) {
     S.switchedFor = key;
+    // Aan het afluisteren of aan het kiezen? Niet storen. Speelt Spotify ook een favoriet, dan eerst vragen.
+    if (S.stay) return;
+    if (canAsk()) return askStay(Date.now(), 'Must hear op ' + zender() + ': ' + artist + ' - ' + S.kinkNow.title);
     ownsSpotify().then(own => {
       if (!own) {
         setMode('kink');
